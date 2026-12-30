@@ -35,6 +35,7 @@ const mes = (MESURES as Record<string, { l: number[]; f: number[][] }>)[langue];
 const V: Record<string, number> = { gestes: T.choisir[0] + 0.4, 'points-forts': debutLieu(0) + 0.35, 'group-drop': debutLieu(1) + 0.4, securite: debutLieu(2) + 0.4, telecharger: T.total };
 const majuscules = (s: string) => s.toLocaleUpperCase(langue);
 const estLatin = (s: string) => /^[A-Za-z ]+$/.test(s) && ['ru', 'ar', 'hi', 'zh'].includes(langue);
+const ar = langue === 'ar' ? '-ar' : '';
 const ecran = (n: string) => `${BASE}/voyage/ecrans/${n}-${langue}.webp`;
 
 const lieux = [
@@ -79,7 +80,7 @@ const reperes: [string, string][] = [['main', m.reperes[0]], ['gestes', m.repere
             {m.lignes.map((l, i) => <><span class={`heros__l heros__l${i}`} style={`--em:${mes.l[i]}`} data-mot>{majuscules(l)}</span>{' '}</>)}
           </h1>
           <div class="heros__cadre" data-zone="heros-cadre">
-            <picture class="heros__fixe"><source media="(max-aspect-ratio: 85/100)" srcset={`${BASE}/voyage/fixe/heros-mobile.webp`} /><img src={`${BASE}/voyage/fixe/heros.webp`} alt="" width="1500" height="1000" fetchpriority="high" /></picture>
+            <picture class="heros__fixe"><source media="(max-aspect-ratio: 85/100)" srcset={`${BASE}/voyage/fixe/heros-mobile${ar}.webp`} /><img src={`${BASE}/voyage/fixe/heros${ar}.webp`} alt="" width="1500" height="1000" fetchpriority="high" /></picture>
           </div>
           <div class="heros__plan arret arret--pres" data-de="-1" data-ent="0" data-a={T.part[0] + 0.42} data-sor="0.4">
             <button type="button" class="prise" data-action="lancer" aria-label={m.lancer}></button>
@@ -138,7 +139,7 @@ const reperes: [string, string][] = [['main', m.reperes[0]], ['gestes', m.repere
         <section class="finale" data-reperes="telecharger">
           <span id="telecharger" class="repere" style={`--v:${V.telecharger}`}></span>
           <h2 class="finale__t t" style={`--em:${Math.max(...mes.l)};--emt:${(mes.l[0] + mes.l[1] + 0.2).toFixed(3)}`} data-titre-onde="fin">{m.lignes.map((l, k) => <><span data-mot data-zone={k ? 'finale-nom' : undefined}>{majuscules(l)}</span>{' '}</>)}</h2>
-          <div class="finale__cadre"><img class="fixe0" src={`${BASE}/voyage/fixe/heros-mobile.webp`} alt="" loading="lazy" width="900" height="900" /></div>
+          <div class="finale__cadre"><img class="fixe0" src={`${BASE}/voyage/fixe/heros-mobile${ar}.webp`} alt="" loading="lazy" width="900" height="900" /></div>
           <div class="finale__plan arret arret--fixe" data-de={T.pose - 0.1} data-a="99" data-ent="0.1"><button type="button" class="prise" data-action="lancer" aria-label={m.lancer}></button><p class="heros__dit finale__dit" role="status" data-dit-lancer data-texte={m.attrape}></p></div>
           <div class="finale__bas arret arret--fixe" data-de={T.fin + 0.12} data-a="99" data-zone="finale-texte">
             <div class="finale__gauche">

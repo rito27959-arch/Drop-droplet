@@ -26,7 +26,7 @@ The official site of Droplet Drop, live at **[drop.dropletmesh.app](https://drop
 
 ## Principles
 
-Same system, same language and same rigour as [dropletmesh.app](https://dropletmesh.app): Astro, ten languages, **no client-side dependencies, no cookies, no audience measurement**.
+Same family as [dropletmesh.app](https://dropletmesh.app): Astro, ten languages, **no cookies, no audience measurement**. The home page is one scroll journey, « Lance. Attrape. » (Throw. Catch.): a photo you flick into a phone, and that never leaves the screen until the download. It uses three.js, GSAP and Lenis, loaded after the first paint; without WebGL, without JavaScript or with reduced motion, the same page reads top to bottom.
 
 One rule above all: **the site never claims anything the app doesn't actually do** (checked against the `droplet` repository, `droplet-drop` branch). A platform only gets a download button once its file is published.
 
@@ -46,7 +46,9 @@ One rule above all: **the site never claims anything the app doesn't actually do
 | What | Where |
 |:--|:--|
 | Download links, publisher, contact | `src/config.ts` |
-| Home page copy | `src/i18n/fr.ts` (reference), then the nine other languages — they must share exactly the same keys |
+| Home page copy | `src/i18n/fr.ts` (reference), then the nine other languages — they must share exactly the same keys; the journey's own words are in `src/i18n/voyage.ts` |
+| Scenes, timing | `src/accueil/trajet.ts` (durations), `src/scripts/voyage/scene/choregraphie.ts` (who is where), `src/styles/voyage.css` |
+| 3D screens, still images, share image, title widths, Chinese title font | `outils/voyage/` — run again after changing the matching texts |
 | Documents | `src/docs/fr.ts` (reference), `en.ts`, and the eight translations of Security and Support |
 
 ## Develop
