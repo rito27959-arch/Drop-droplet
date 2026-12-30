@@ -156,7 +156,7 @@ export function mettreEnScene(s: Scene3D, dt: number) {
   const survol = () => mat(lib(p ? { x: -0.055, y: r0.y + r0.t * 0.16 + Math.sin(now) * 0.006, z: 0.16, h: r0.t * 0.46, ry: 16, rz: -9 } : { x: r0.x - 0.20, y: 0.13 + Math.sin(now) * 0.008, z: 0.16, h: 0.42, ry: 20, rz: -9 }));
   const devant = () => mat(lib({ x: h1.x, y: h1.y + h1.t * 0.0, z: p ? 0.12 : 0.18, h: h1.t * 0.62, rz: -4 }));
   const surHote = () => pl.tels[0].place(0, -0.27, 0.27, 0.004);
-  const geante = () => mat(lib(p ? { x: 0, y: g[2].y, z: 0.05, h: Math.min(g[2].h * 0.98, W * 0.98), ry: -5 + Math.sin(now * 0.4) * 5, rz: 2 } : { x: xR + 0.015, y: -0.03, z: 0.05, h: 0.68, ry: -8 + Math.sin(now * 0.4) * 5, rz: 3 }));
+  const geante = () => mat(lib(p ? { x: 0, y: g[2].y, z: 0.05, h: Math.min(g[2].h * 0.84, W * 0.98), ry: -5 + Math.sin(now * 0.4) * 5, rz: 2 } : { x: xR + 0.015, y: -0.03, z: 0.05, h: 0.68, ry: -8 + Math.sin(now * 0.4) * 5, rz: 3 }));
   const finale = p ? finMain : finMain;
   if (v < T.part[1]) {
     const a = enMain(main), b = mat(lib({ h: plein })), k = doux(t(v, T.part[0], T.part[1]));
