@@ -190,28 +190,9 @@ canvas {
   letter-spacing: -0.01em;
   text-decoration: none;
   white-space: nowrap;
-  background: var(--liquide);
+  background: var(--bleu, var(--goutte));
   color: #fff;
-  box-shadow: 0 6px 20px -8px color-mix(in srgb, var(--goutte) 70%, transparent);
-  transition:
-    filter 0.25s var(--ease),
-    transform 0.2s var(--ease);
-}
-
-.bouton:hover {
-  filter: brightness(1.08);
-}
-
-/* Le bouton discret : du verre, pour la seconde action. */
-.bouton--verre {
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
-}
-.fond-gris .bouton--verre,
-.fond-blanc .bouton--verre {
-  background: rgba(11, 18, 32, 0.05);
-  color: var(--encre);
-  box-shadow: inset 0 0 0 1px rgba(11, 18, 32, 0.12);
+  transition: transform 0.2s var(--ease);
 }
 
 .bouton:active {

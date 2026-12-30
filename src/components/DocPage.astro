@@ -9,8 +9,8 @@
 //   • une colonne de texte à la mesure d'un livre (68 caractères), parce
 //     que ce sont les seules pages du site qu'on lit vraiment en entier.
 //
-// L'assistance s'ouvre sur des cartes, une par sujet ; la sécurité, sur un
-// en-tête noir, comme la page Confidentialité d'Apple.
+// Chaque page s'ouvre sur un aplat vif, la couleur de son lieu dans le voyage
+// (src/styles/pages.css) ; l'assistance enchaîne sur des cartes, une par sujet.
 import Base from '../layouts/Base.astro';
 import Navigation from './Navigation.astro';
 import Pied from './Pied.astro';
@@ -26,8 +26,6 @@ const { page, ecritEn } = doc(langue, cle);
 const html = (s: string) => enLigne(s, langue, ecritEn);
 const juridiqueTraduitAilleurs = DOCS_JURIDIQUES.includes(cle) && ecritEn !== langue;
 const date = new Intl.DateTimeFormat(langue, { dateStyle: 'long' }).format(new Date(`${MISE_A_JOUR}T12:00:00Z`));
-const sombre = cle === 'security';
-const centre = cle === 'security' || cle === 'support';
 const cartes = page.sections.filter((s) => s.resume);
 
 // Les icônes des cartes de l'assistance : des traits fins, à la manière des
@@ -49,17 +47,10 @@ const ICONES: Record<string, string> = {
 const genre = (b: Bloc) => (typeof b === 'string' ? 'p' : Object.keys(b)[0]);
 ---
 <Base langue={langue} page={cle} titre={page.titre} description={page.description}>
-  <Navigation t={t} accueil={chemin(langue)} surAccueil={false} clairEnHaut={!sombre} />
+  <Navigation t={t} accueil={chemin(langue)} langue={langue} page={cle} />
   <main class:list={['doc', `doc--${cle}`]}>
-    <header class:list={['doc__tete', sombre ? 'fond-noir' : cle === 'support' ? 'fond-gris' : 'fond-blanc']}>
-      <div class:list={[centre ? 'contenu--doc' : 'contenu--large']}>
-        {sombre && (
-          <svg class="doc__embleme" viewBox="0 0 64 64" aria-hidden="true">
-            <rect x="14" y="28" width="36" height="28" rx="8" />
-            <path d="M22 28v-6a10 10 0 0 1 20 0v6" />
-            <circle cx="32" cy="42" r="3.2" />
-          </svg>
-        )}
+    <header class="doc__tete">
+      <div class="contenu--large">
         <h1 class="doc__titre" lang={ecritEn}>{page.titre}</h1>
         <p class="doc__chapo" lang={ecritEn}>{page.chapo}</p>
         {cle !== 'support' && <p class="doc__maj">{t.majLe} {date}</p>}
@@ -67,7 +58,7 @@ const genre = (b: Bloc) => (typeof b === 'string' ? 'p' : Object.keys(b)[0]);
     </header>
 
     {juridiqueTraduitAilleurs && (
-      <div class:list={['doc__langue', centre ? 'contenu--doc' : 'contenu--large']}>
+      <div class="doc__langue contenu--large">
         <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" /><path d="M2 10h16M10 2c2.4 2.2 3.6 4.9 3.6 8s-1.2 5.8-3.6 8c-2.4-2.2-3.6-4.9-3.6-8S7.6 4.2 10 2z" /></svg>
         <p>{t.seulementFrEn} <a href={chemin('fr', cle)} hreflang="fr" lang="fr">{t.lireFr}</a></p>
       </div>
@@ -158,24 +149,17 @@ const genre = (b: Bloc) => (typeof b === 'string' ? 'p' : Object.keys(b)[0]);
 
   /* ── L'en-tête ─────────────────────────────────────────────────── */
   .doc__tete {
-    padding: calc(52px + clamp(56px, 8vw, 104px)) 0 clamp(48px, 6vw, 80px);
-  }
-  .doc--support .doc__tete,
-  .doc--security .doc__tete {
-    text-align: center;
+    padding: calc(48px + clamp(40px, 6vw, 80px)) 0 clamp(48px, 6vw, 80px);
   }
   .doc--support .doc__tete {
     padding-bottom: clamp(28px, 4vw, 44px);
   }
   .doc__titre {
-    font-size: var(--t-5);
-    line-height: 1.07;
-    letter-spacing: -0.022em;
-    max-width: 18ch;
-  }
-  .doc--support .doc__titre,
-  .doc--security .doc__titre {
-    margin-inline: auto;
+    font-size: clamp(48px, 7.4vw, 112px);
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    font-weight: 600;
+    max-width: 12ch;
   }
   .doc--security .doc__titre {
     background: linear-gradient(180deg, #fff 30%, #a1a1a6 130%);
@@ -184,15 +168,11 @@ const genre = (b: Bloc) => (typeof b === 'string' ? 'p' : Object.keys(b)[0]);
     color: transparent;
   }
   .doc__chapo {
-    margin-top: 18px;
-    max-width: 40rem;
+    margin-top: 26px;
+    max-width: 34rem;
     font-size: var(--t-2);
     line-height: 1.42;
     color: var(--encre-2);
-  }
-  .doc--support .doc__chapo,
-  .doc--security .doc__chapo {
-    margin-inline: auto;
   }
   .doc--security .doc__chapo {
     color: var(--clair-2);
@@ -200,7 +180,7 @@ const genre = (b: Bloc) => (typeof b === 'string' ? 'p' : Object.keys(b)[0]);
   .doc__maj {
     margin-top: 22px;
     font-size: var(--t-0);
-    color: #86868b;
+    color: var(--encre-2);
   }
   /* L'emblème de la sécurité : un cadenas dessiné en traits, sous une lueur
      de la couleur du thème. */
@@ -217,7 +197,7 @@ const genre = (b: Bloc) => (typeof b === 'string' ? 'p' : Object.keys(b)[0]);
   }
   .doc--security .doc__tete {
     background:
-      radial-gradient(50% 60% at 50% 0%, color-mix(in srgb, var(--goutte) 16%, transparent), transparent 70%),
+      radial-gradient(40% 70% at 78% 50%, color-mix(in srgb, var(--goutte) 22%, transparent), transparent 70%),
       #000;
   }
 
@@ -269,7 +249,7 @@ const genre = (b: Bloc) => (typeof b === 'string' ? 'p' : Object.keys(b)[0]);
     border-radius: 22px;
     background: var(--blanc);
     text-decoration: none;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    box-shadow: inset 0 0 0 1px var(--trait-nuit);
     transition:
       transform 0.45s var(--ease-sortie),
       box-shadow 0.45s var(--ease-sortie);
@@ -333,7 +313,7 @@ const genre = (b: Bloc) => (typeof b === 'string' ? 'p' : Object.keys(b)[0]);
     list-style: none;
     margin: 0;
     padding: 0;
-    border-inline-start: 1px solid #d2d2d7;
+    border-inline-start: 1px solid var(--trait-nuit);
   }
   .sommaire a {
     display: block;
@@ -361,7 +341,7 @@ const genre = (b: Bloc) => (typeof b === 'string' ? 'p' : Object.keys(b)[0]);
   .texte {
     font-size: 1.0625rem;
     line-height: 1.6;
-    color: #1d1d1f;
+    color: color-mix(in srgb, var(--encre) 86%, var(--noir));
   }
   .texte__section {
     scroll-margin-top: 84px;
@@ -448,7 +428,7 @@ const genre = (b: Bloc) => (typeof b === 'string' ? 'p' : Object.keys(b)[0]);
     text-align: start;
     vertical-align: top;
     padding: 14px 16px 14px 0;
-    border-bottom: 1px solid #d2d2d7;
+    border-bottom: 1px solid var(--trait-nuit);
   }
   .tableau thead th {
     font-size: var(--t-0);
@@ -499,8 +479,8 @@ const genre = (b: Bloc) => (typeof b === 'string' ? 'p' : Object.keys(b)[0]);
       width: 8px;
       height: 8px;
       margin-top: 3px;
-      border-right: 1.5px solid #86868b;
-      border-bottom: 1.5px solid #86868b;
+      border-right: 1.5px solid var(--encre-2);
+      border-bottom: 1.5px solid var(--encre-2);
       transform: rotate(45deg);
       transition: transform 0.3s var(--ease);
     }
@@ -546,7 +526,7 @@ const genre = (b: Bloc) => (typeof b === 'string' ? 'p' : Object.keys(b)[0]);
     .tableau tr {
       display: block;
       padding: 14px 0;
-      border-bottom: 1px solid #d2d2d7;
+      border-bottom: 1px solid var(--trait-nuit);
     }
     .tableau tbody tr:last-child {
       border-bottom: 0;
@@ -564,7 +544,7 @@ const genre = (b: Bloc) => (typeof b === 'string' ? 'p' : Object.keys(b)[0]);
       margin-top: 8px;
       font-size: 0.75rem;
       font-weight: 600;
-      color: #86868b;
+      color: var(--encre-2);
     }
   }
 </style>

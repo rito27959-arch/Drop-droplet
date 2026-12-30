@@ -1,7 +1,14 @@
 ---
-import '@fontsource-variable/inter-tight';
+import '@fontsource-variable/bricolage-grotesque/wdth.css';
+import '@fontsource-variable/schibsted-grotesk';
 import '@fontsource-variable/inter';
+import '@fontsource-variable/roboto-condensed';
+import '@fontsource-variable/noto-sans-arabic';
+import '@fontsource-variable/noto-sans-devanagari';
+import '../styles/titres-sc.css';
 import '../styles/global.css';
+import '../styles/marque.css';
+import '../styles/pages.css';
 import { BASE, LANGUES, chemin, estRtl, textes, type Langue } from '../i18n';
 
 interface Props {
@@ -14,8 +21,10 @@ interface Props {
   /** Une page qu'on ne doit ni indexer ni annoncer dans les autres langues
    *  (l'invitation : son contenu est dans l'adresse, propre à chacun). */
   privee?: boolean;
+  /** L'accueil : la page porte son propre ton, sans mode clair ou sombre. */
+  ton?: string;
 }
-const { langue, page = '', titre, description, privee = false } = Astro.props;
+const { langue, page = '', titre, description, privee = false, ton } = Astro.props;
 const t = textes(langue);
 const site = Astro.site ?? new URL('https://drop.dropletmesh.app');
 const urlPage = new URL(chemin(langue, page), site);
@@ -23,14 +32,22 @@ const titreComplet = !titre ? t.metaTitre : titre.includes('Droplet Drop') ? tit
 const descriptionPage = description ?? t.metaDescription;
 ---
 <!doctype html>
-<html lang={langue} dir={estRtl(langue) ? 'rtl' : 'ltr'}>
+<html lang={langue} dir={estRtl(langue) ? 'rtl' : 'ltr'} data-ton={ton} data-accueil={ton ? '' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{titreComplet}</title>
     <meta name="description" content={descriptionPage} />
-    <meta name="theme-color" content="#05070c" />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content={ton ? '#f3eee6' : '#15110e'} media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f3eee6" media="(prefers-color-scheme: light)" />
+    <script is:inline>
+      // Le thème choisi avec le bouton soleil/lune, appliqué avant le premier
+      // dessin (sinon la page clignote). Sans choix : celui de l'appareil.
+      try {
+        var th = localStorage.getItem('droplet-theme');
+        if (th === 'clair' || th === 'sombre') document.documentElement.dataset.theme = th;
+      } catch (e) {}
+    </script>
     <link rel="icon" href={`${BASE}/favicon-32.png`} sizes="32x32" type="image/png" />
     <link rel="icon" href={`${BASE}/favicon-192.png`} sizes="192x192" type="image/png" />
     <link rel="apple-touch-icon" href={`${BASE}/apple-touch-icon.png`} />
@@ -50,6 +67,7 @@ const descriptionPage = description ?? t.metaDescription;
     {!privee && <meta property="og:url" content={urlPage} />}
     <meta property="og:image" content={new URL(`${BASE}/apercu.png`, site)} />
     <meta name="twitter:card" content="summary_large_image" />
+    <slot name="tete" />
   </head>
   <body>
     <slot />

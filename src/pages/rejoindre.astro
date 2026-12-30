@@ -29,10 +29,9 @@ const dictionnaires = Object.fromEntries(
 );
 ---
 <Base langue="fr" page="rejoindre" titre={t.invTitre} description={t.invEtape1} privee>
-  <main class="inv fond-noir">
+  <main class="inv">
     <div class="inv__carte contenu">
-      <Logo taille={76} />
-      <p class="inv__surtitre">Group Drop</p>
+      <p class="inv__marque latin"><Logo taille={34} />Group Drop</p>
       <h1 class="inv__titre" data-t="invTitre">{t.invTitre}</h1>
       <p class="inv__qui" data-qui></p>
       <p class="inv__quand" data-quand></p>
@@ -53,7 +52,7 @@ const dictionnaires = Object.fromEntries(
           <span>3</span>
           <div>
             <p data-t="invEtape3">{t.invEtape3}</p>
-            <button class="bouton bouton--verre inv__copier" type="button" data-copier>
+            <button class="bouton inv__copier" type="button" data-copier>
               <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg>
               <span data-t="invCopier">{t.invCopier}</span>
             </button>
@@ -63,7 +62,7 @@ const dictionnaires = Object.fromEntries(
 
       <!-- L'app est déjà là (lien ouvert dans le navigateur parce
            qu'Android ne l'a pas confié à l'app) : on la lui confie. -->
-      <a class="bouton bouton--verre inv__ouvrir" href="dropletdrop://rejoindre" data-ouvrir data-t="invOuvrir">{t.invOuvrir}</a>
+      <a class="bouton inv__ouvrir" href="dropletdrop://rejoindre" data-ouvrir data-t="invOuvrir">{t.invOuvrir}</a>
       <p class="inv__note" data-t="invMemeReseau">{t.invMemeReseau}</p>
       <p class="inv__note inv__note--prive">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
@@ -76,145 +75,32 @@ const dictionnaires = Object.fromEntries(
 <script is:inline type="application/json" id="dictionnaires" set:html={JSON.stringify(dictionnaires)}></script>
 
 <style>
-  .inv {
-    min-height: 100svh;
-    display: grid;
-    place-items: center;
-    padding: 72px 0 calc(56px + env(safe-area-inset-bottom));
-    background:
-      radial-gradient(60% 40% at 50% 0%, rgba(22, 139, 255, 0.22), transparent 70%),
-      radial-gradient(50% 40% at 50% 100%, rgba(72, 85, 232, 0.16), transparent 70%),
-      var(--noir);
-    text-align: center;
-  }
-  .inv__carte {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    max-width: 560px;
-  }
-  .inv__surtitre {
-    margin-top: 22px;
-    font-family: var(--f-titre);
-    font-weight: 650;
-    background: var(--liquide);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .inv__titre {
-    margin-top: 6px;
-    font-size: var(--t-4);
-    line-height: 1.08;
-    letter-spacing: -0.024em;
-  }
-  .inv__qui {
-    margin-top: 14px;
-    font-size: var(--t-2);
-    color: var(--clair);
-  }
-  .inv__qui:empty,
-  .inv__quand:empty {
-    display: none;
-  }
-  .inv__quand {
-    margin-top: 4px;
-    color: var(--clair-2);
-  }
-  .inv__ouvrir {
-    margin-top: 28px;
-  }
-  .inv__ouvrir[hidden] {
-    display: none;
-  }
-  .inv__quand.est-expiree {
-    color: #ffb340;
-  }
-  .inv__etapes {
-    list-style: none;
-    margin: 36px 0 0;
-    padding: 6px 22px;
-    width: 100%;
-    border-radius: 26px;
-    background: var(--carte-sombre);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
-    text-align: start;
-  }
-  .inv__etapes > li {
-    display: grid;
-    grid-template-columns: 30px minmax(0, 1fr);
-    gap: 14px;
-    padding: 18px 0;
-    border-bottom: 1px solid var(--trait-nuit);
-  }
-  .inv__etapes > li:last-child {
-    border-bottom: 0;
-  }
-  .inv__etapes > li > span {
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    background: var(--liquide);
-    color: #fff;
-    font-weight: 650;
-    font-size: 0.875rem;
-  }
-  .inv__etapes p {
-    padding-top: 3px;
-  }
-  .inv__dl {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px 20px;
-    margin-top: 14px;
-  }
-  .inv__dl :global(.bouton) {
-    white-space: normal;
-    max-width: 100%;
-    text-align: center;
-    padding-block: 10px;
-  }
-  .inv__copier {
-    margin-top: 14px;
-    border: 0;
-    cursor: pointer;
-    color: #fff;
-  }
-  .inv__copier.est-copie {
-    background: rgba(52, 210, 123, 0.18);
-    box-shadow: inset 0 0 0 1px rgba(52, 210, 123, 0.5);
-  }
-  .inv__note {
-    margin-top: 22px;
-    font-size: 0.875rem;
-    color: var(--clair-2);
-    max-width: 30rem;
-  }
-  .inv__note--prive {
-    display: flex;
-    gap: 8px;
-    align-items: flex-start;
-    margin-top: 10px;
-    color: var(--clair-3);
-    text-align: start;
-  }
-  .inv__note--prive svg {
-    flex: none;
-    width: 16px;
-    height: 16px;
-    margin-top: 2px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-  }
+  /* Bleu Droplet, comme la fin du voyage ; une carte d'ivoire pour les étapes. */
+  .inv { min-height: 100svh; display: grid; place-items: center; padding: 28px 0 calc(48px + env(safe-area-inset-bottom)); background: radial-gradient(circle, rgb(21 17 14 / 0.16) 0 3.4px, transparent 4px) 0 0 / 27px 27px, var(--bleu); color: #fff; }
+  .inv__carte { display: flex; flex-direction: column; align-items: flex-start; max-width: 600px; }
+  .inv__marque { display: flex; align-items: center; gap: 10px; font-size: 1.7rem; line-height: 1; }
+  .inv__titre { margin-top: 40px; font-size: clamp(3rem, 12.5vw, 5.4rem); }
+  .inv__qui { margin-top: 22px; font-size: 1.35rem; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
+  .inv__qui:empty, .inv__quand:empty, .inv__ouvrir[hidden] { display: none; }
+  .inv__quand { margin-top: 6px; font-size: 1.05rem; }
+  .inv__quand.est-expiree { padding: 0.6em 1em; border-radius: 14px; background: var(--ebene); font-weight: 600; }
+  .inv__etapes { list-style: none; width: 100%; margin: 30px 0 0; padding: 4px 22px; border-radius: 24px; background: var(--ivoire); color: var(--ebene); }
+  .inv__etapes > li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; padding: 20px 0; border-bottom: 1.5px solid rgb(21 17 14 / 0.16); }
+  .inv__etapes > li:last-child { border-bottom: 0; }
+  .inv__etapes > li > span { font-family: var(--titres); font-weight: 800; font-size: 2rem; line-height: 1; color: var(--bleu); }
+  .inv__etapes p { padding-top: 3px; font-weight: 600; line-height: 1.4; }
+  .inv__dl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 14px; }
+  .inv :global(.bouton) { min-height: 50px; max-width: 100%; padding: 10px 22px; border: 0; background: var(--ebene); color: #fff; font-family: var(--corps); font-weight: 650; white-space: normal; text-align: center; box-shadow: none; cursor: pointer; }
+  .inv__dl :global(.bouton) { background: var(--bleu); }
+  .inv .lien-fleche { color: var(--ebene); font-weight: 600; }
+  .inv__copier { margin-top: 14px; }
+  .inv .inv__copier.est-copie { background: #0b7a44; }
+  .inv__ouvrir { margin-top: 24px; }
+  .inv__note { margin-top: 22px; max-width: 34rem; font-size: 0.98rem; line-height: 1.5; }
+  .inv__note--prive { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; }
+  .inv__note--prive svg { flex: none; width: 20px; height: 20px; margin-top: 2px; fill: none; stroke: currentColor; stroke-width: 2; }
   /* Invitation illisible ou expirée : pas d'étape « coller ». */
-  .inv.est-inutilisable [data-etapes] > li:not(:first-child),
-  .inv.est-inutilisable .inv__note {
-    display: none;
-  }
+  .inv.est-inutilisable [data-etapes] > li:not(:first-child), .inv.est-inutilisable .inv__note { display: none; }
 </style>
 
 <script>

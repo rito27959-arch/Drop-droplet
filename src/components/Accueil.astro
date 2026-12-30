@@ -1,45 +1,192 @@
 ---
-// La page d'accueil, dans une langue donnée. Le rythme de dropletmesh.app :
-// les sections alternent nuit et clair, et chacune ne dit qu'une chose.
+// L'ACCUEIL : « Lance. Attrape. », un seul voyage au défilement.
+//
+//   1. La photo entre les deux moitiés du titre, le téléphone qui l'attend,
+//      et le téléchargement. On la lance : du doigt, de la souris, du clavier.
+//   2. Elle vient vers nous jusqu'à emplir l'écran : c'est l'écran d'un téléphone.
+//   3. La nuit : les trois gestes. Elle part en blocs vers un ordinateur ; on
+//      peut couper le Wi‑Fi au milieu, elle reprend où elle s'était arrêtée.
+//   4. Quatre lieux, une couleur chacun : l'accord, Group Drop, le
+//      chiffrement, les plateformes.
+//   5. On la lance encore : télécharger. Puis le détail et les questions.
+//
+// Sans WebGL, sans JavaScript ou avec « réduire les animations », la même page
+// se lit de haut en bas. Durées : src/accueil/trajet.ts. Styles : voyage.css.
+import '../styles/voyage.css';
+import QRCode from 'qrcode';
 import Base from '../layouts/Base.astro';
 import Navigation from './Navigation.astro';
-import Hero from './Hero.astro';
-import PointsForts from './PointsForts.astro';
-import Gestes from './Gestes.astro';
-import GroupDrop from './GroupDrop.astro';
-import Securite from './Securite.astro';
-import Telecharger from './Telecharger.astro';
-import Questions from './Questions.astro';
-import Famille from '../famille/Famille.astro';
-import { famille } from '../famille/textes';
-import Fin from './Fin.astro';
 import Pied from './Pied.astro';
+import Plateforme from './Plateforme.astro';
+import BoutonTelecharger from './BoutonTelecharger.astro';
+import policeLatine from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wdth-normal.woff2?url';
 import { BASE, chemin, textes, type Langue } from '../i18n';
-import { SITE_DROPLET } from '../config';
+import { voyages } from '../i18n/voyage';
+import { TELECHARGEMENTS, TOUTES_LES_VERSIONS, type Plateforme as Cle } from '../config';
+import { ACCENTS, debutLieu, T } from '../accueil/trajet';
+import MESURES from '../accueil/mesures.json';
 
 interface Props { langue: Langue }
 const { langue } = Astro.props;
-const t = textes(langue);
-const f = famille[langue];
-// Les liens de la famille, vus depuis drop.dropletmesh.app.
-const liensFamille = {
-  droplet: { href: langue === 'fr' ? `${SITE_DROPLET}/` : `${SITE_DROPLET}/${langue}/`, texte: `${f.decouvrir} Droplet` },
-  web: { href: 'https://web.dropletmesh.app', texte: f.ouvrirWeb },
-  drop: { href: '#telecharger', texte: f.telecharger, principal: true },
-};
+const t = textes(langue), m = voyages[langue];
+const site = Astro.site ?? new URL('https://drop.dropletmesh.app');
+const qr = await QRCode.toString(new URL(chemin(langue), site).toString(), { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#15110e', light: '#ffffff' } });
+const mes = (MESURES as Record<string, { l: number[]; f: number[][] }>)[langue];
+const V: Record<string, number> = { gestes: T.choisir[0] + 0.4, 'points-forts': debutLieu(0) + 0.35, 'group-drop': debutLieu(1) + 0.4, securite: debutLieu(2) + 0.4, telecharger: T.total };
+const majuscules = (s: string) => s.toLocaleUpperCase(langue);
+const estLatin = (s: string) => /^[A-Za-z ]+$/.test(s) && ['ru', 'ar', 'hi', 'zh'].includes(langue);
+const ecran = (n: string) => `${BASE}/voyage/ecrans/${n}-${langue}.webp`;
+
+const lieux = [
+  { nom: t.ecAccepter, ligne: t.pf4Titre, limite: t.pf4Texte, lien: [t.enSavoirPlus, `${chemin(langue, 'security')}#accord`], ancre: 'points-forts', images: ['offre'] },
+  { nom: 'Group Drop', ligne: t.gdTitre, limite: t.gd2Texte, lien: [t.enSavoirPlus, `${chemin(langue, 'support')}#group-drop`], ancre: 'group-drop', images: ['hote', 'arrivee'] },
+  { nom: m.chiffre, ligne: t.secTitre, limite: m.dos, lien: [t.enSavoirPlus, chemin(langue, 'security')], ancre: 'securite', images: ['accueil', 'arrivee'] },
+  { nom: 'Android Windows Mac Linux', ligne: t.pf6Titre, limite: m.iphone, lien: [t.telecharger, '#telecharger'], ancre: undefined, images: ['ordi2'] },
+];
+const plateformes: { cle: Cle; nom: string; note: string }[] = [
+  { cle: 'android', nom: t.pAndroid, note: t.pAndroidNote }, { cle: 'windows', nom: t.pWindows, note: t.pWindowsNote }, { cle: 'macos', nom: t.pMacos, note: t.pMacosNote },
+  { cle: 'linux', nom: t.pLinux, note: t.pLinuxNote }, { cle: 'ios', nom: t.pIos, note: t.pIosNote },
+];
+const etapes = [
+  { titre: t.etape1Titre, texte: t.etape1Texte, de: T.choisir[0], a: T.choisir[1] },
+  { titre: t.pf1Titre, texte: t.pf1Texte, de: T.direct[0], a: T.direct[1] },
+  { titre: t.etape3Titre, texte: t.etape3Texte, de: T.arrive[0], a: T.arrive[1] },
+];
+const aussi = [[t.pf2Titre, t.pf2Texte], [t.pf3Titre, t.pf3Texte], [t.pf5Titre, t.pf5Texte], [t.etape2Titre, t.etape2Texte], [t.sec3Titre, t.sec3Texte]];
+const questions = [[t.q1, t.r1], [t.q2, t.r2], [t.q3, t.r3], [t.q4, t.r4], [t.q5, t.r5]];
+const reperes: [string, string][] = [['main', m.reperes[0]], ['gestes', m.reperes[1]], ['group-drop', m.reperes[2]], ['telecharger', m.reperes[3]]];
 ---
-<Base langue={langue}>
-  <Navigation t={t} accueil={chemin(langue)} />
-  <main>
-    <Hero t={t} />
-    <PointsForts t={t} />
-    <Gestes t={t} />
-    <GroupDrop t={t} />
-    <Securite t={t} langue={langue} />
-    <Telecharger t={t} />
-    <Famille langue={langue} ici="drop" liens={liensFamille} iconeDrop={`${BASE}/famille-drop.webp`} racine="https://dropletmesh.app" />
-    <Questions t={t} langue={langue} />
+<Base langue={langue} ton="jour">
+  {!['ar', 'hi', 'zh', 'ru'].includes(langue) && <link slot="tete" rel="preload" href={policeLatine} as="font" type="font/woff2" crossorigin />}
+  <script is:inline slot="tete">
+    (function (h) {
+      h.classList.add('js');
+      try { var m = localStorage.getItem('droplet-mouvement'); } catch (e) {}
+      if (m ? m === 'non' : matchMedia('(prefers-reduced-motion: reduce)').matches) h.dataset.niveau = '0';
+    })(document.documentElement);
+  </script>
+  <a class="aller" href="#suite">{t.navQuestions}</a>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <Navigation t={t} accueil={chemin(langue)} langue={langue} surAccueil />
+  <nav class="fil" aria-label={t.surCettePage}>{reperes.map(([id, nom]) => <a href={`#${id}`}><span>{nom}</span></a>)}</nav>
+
+  <main id="main">
+    <div class="voyage" style={`--total:${T.total}`}>
+      <div class="monde">
+        <!-- 1 ── La photo, entre les deux moitiés du titre -->
+        <section class="heros">
+          <h1 class="heros__titre" data-titre-onde="heros">
+            {m.lignes.map((l, i) => <><span class={`heros__l heros__l${i}`} style={`--em:${mes.l[i]}`} data-mot>{majuscules(l)}</span>{' '}</>)}
+          </h1>
+          <div class="heros__cadre" data-zone="heros-cadre">
+            <picture class="heros__fixe"><source media="(max-aspect-ratio: 85/100)" srcset={`${BASE}/voyage/fixe/heros-mobile.webp`} /><img src={`${BASE}/voyage/fixe/heros.webp`} alt="" width="1500" height="1000" fetchpriority="high" /></picture>
+          </div>
+          <div class="heros__plan arret arret--pres" data-de="-1" data-ent="0" data-a={T.part[0] + 0.42} data-sor="0.4">
+            <button type="button" class="prise" data-action="lancer" aria-label={m.lancer}></button>
+            <div class="heros__sous" data-zone="heros-texte">
+              <p class="heros__accroche">{t.heroTitre}</p>
+              <p class="heros__detail">{t.heroTexte}</p>
+              <BoutonTelecharger t={t} />
+              <p class="heros__note">{t.heroNote} <a href="#telecharger">{t.toutesPlateformes}</a></p>
+            </div>
+            <p class="heros__indice" aria-hidden="true"><svg viewBox="0 0 34 20"><path d="M2 16C9 3 20 2 30 10M30 10l-8-1M30 10l-1-8" /></svg>{m.indice}</p>
+            <p class="heros__dit" role="status" data-dit-lancer data-texte={m.attrape}></p>
+          </div>
+        </section>
+
+        <!-- 2 ── La photo emplit l'écran -->
+        <section class="plein">
+          <p class="plein__p t arret" data-de={T.plein[0] - 0.12} data-a={T.coupe - 0.08} data-ent="0.3" data-sor="0.24"><span>{m.plein}</span></p>
+        </section>
+
+        <!-- 3 ── La nuit : trois gestes, et le Wi‑Fi que l'on coupe -->
+        <section class="nuit" data-reperes="gestes" aria-label={t.commentTitre}>
+          <span id="gestes" class="repere" style={`--v:${V.gestes}`}></span>
+          {etapes.map((e, i) => (
+            <div class={`nuit__e nuit__e${i}`}>
+              <h2 class="nuit__t t arret" data-de={e.de} data-a={e.a}><span>{e.titre}</span></h2>
+              <p class="nuit__txt arret arret--fixe" data-de={e.de + 0.12} data-a={e.a} data-ent="0.25"><span>{e.texte}</span></p>
+            </div>
+          ))}
+          <div class="nuit__fixe" aria-hidden="true"><img class="tel" src={ecran('accueil')} alt="" loading="lazy" width="640" height="1435" /><img class="ordi" src={ecran('ordi2')} alt="" loading="lazy" width="1280" height="800" /></div>
+          <div class="wifi arret arret--fixe" data-wifi="0" data-de={T.wifi[0]} data-a={T.wifi[1]} data-ent="0.2" data-sor="0.2">
+            <p class="wifi__dit" role="status" data-dit-wifi data-coupe={m.coupe} data-reprend={m.reprend}></p>
+            <button type="button" class="bouton" data-action="wifi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.500a13 13 0 0 1 18 0M6.300 13a8.300 8.300 0 0 1 11.400 0M9.600 16.400a3.600 3.600 0 0 1 4.800 0M12 19.600h.01" /><path class="barre" d="M4 3.500l16 17" /></svg><span data-mot-wifi data-couper={m.couper} data-retablir={m.retablir}>{m.couper}</span></button>
+            <p class="wifi__demo">{m.demo}</p>
+          </div>
+        </section>
+
+        <!-- 4 ── Quatre lieux : la photo mène de l'un à l'autre -->
+        <section class="lieux" aria-label={t.pfTitre} data-reperes="">
+          {lieux.map((f, i) => (
+            <article class={`lieu lieu--${i}`} style={`--accent:${ACCENTS[i]};--em:${Math.max(...mes.f[i])};--emt:${i === 3 ? Math.max(mes.f[3][0] + mes.f[3][1], 0) + 0.22 : mes.f[i].reduce((a, b) => a + b + 0.2, -0.2).toFixed(3)};--mots:${mes.f[i].length};--rangs:${i === 3 ? 2 : 1}`}>
+              {f.ancre && <span id={f.ancre} class="repere" data-chez={i} style={`--v:${V[f.ancre]}`}></span>}
+              <h2 class={`lieu__nom t ${estLatin(f.nom) ? 'latin' : ''}`} data-titre-onde={`f${i}`}>{f.nom.split(' ').map((w, k, tous) => <><span data-mot data-zone={k === tous.length - 1 ? `nom-${i}` : undefined}>{w}</span>{' '}</>)}</h2>
+              <div class="lieu__media" aria-hidden="true">{f.images.map((n) => <img class={n.startsWith('ordi') ? 'ordi' : 'tel'} src={ecran(n)} alt="" loading="lazy" width={n.startsWith('ordi') ? 1280 : 640} height={n.startsWith('ordi') ? 800 : 1435} />)}</div>
+              <div class="lieu__plan" data-de={debutLieu(i) - 0.1} data-ent="0.3" data-a={debutLieu(i) + 1.06} data-sor="0.22">
+                <div class="lieu__texte" data-zone={`texte-${i}`}>
+                  <p class="lieu__ligne">{f.ligne}</p>
+                  <p class="lieu__limite">{f.limite}</p>
+                  <a class="bouton" href={f.lien[1]}>{f.lien[0]}</a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </section>
+
+        <!-- 5 ── La photo revient en main : Droplet Drop à télécharger -->
+        <section class="finale" data-reperes="telecharger">
+          <span id="telecharger" class="repere" style={`--v:${V.telecharger}`}></span>
+          <h2 class="finale__t t" style={`--em:${Math.max(...mes.l)};--emt:${(mes.l[0] + mes.l[1] + 0.2).toFixed(3)}`} data-titre-onde="fin">{m.lignes.map((l, k) => <><span data-mot data-zone={k ? 'finale-nom' : undefined}>{majuscules(l)}</span>{' '}</>)}</h2>
+          <div class="finale__cadre"><img class="fixe0" src={`${BASE}/voyage/fixe/heros-mobile.webp`} alt="" loading="lazy" width="900" height="900" /></div>
+          <div class="finale__plan arret arret--fixe" data-de={T.pose - 0.1} data-a="99" data-ent="0.1"><button type="button" class="prise" data-action="lancer" aria-label={m.lancer}></button><p class="heros__dit finale__dit" role="status" data-dit-lancer data-texte={m.attrape}></p></div>
+          <div class="finale__bas arret arret--fixe" data-de={T.fin + 0.12} data-a="99" data-zone="finale-texte">
+            <div class="finale__gauche">
+              <p class="finale__txt">{t.finTexte}</p>
+              <ul class="finale__badges">
+                {plateformes.filter((p) => TELECHARGEMENTS[p.cle]).map((p) => <li><a class="plate" href={TELECHARGEMENTS[p.cle]!} data-plateforme={p.cle}><Plateforme cle={p.cle} />{p.nom}</a></li>)}
+              </ul>
+              <p class="finale__autres"><span>{m.iphone}</span> <a href={TOUTES_LES_VERSIONS}>{t.toutesVersions}</a></p>
+            </div>
+            <div class="finale__droite">
+              <div class="finale__qr"><span set:html={qr} /><p>{m.qr}</p></div>
+              <button type="button" class="bouton contour" data-action="passer" data-fait={m.copie}><span data-dit>{m.passer}</span></button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- 6 ── Le détail, au calme -->
+    <section class="suite" id="suite">
+      <div class="suite__dedans" id="plateformes">
+        <h2 class="t">{t.dlTitre}</h2>
+        <ul class="suite__plates">
+          {plateformes.map((p) => { const lien = TELECHARGEMENTS[p.cle]; return (
+            <li data-plateforme={p.cle}>
+              <Plateforme cle={p.cle} />
+              <div><h3>{p.nom}<span class="ici">{t.dlIci}</span></h3><p>{p.note}</p></div>
+              {lien ? <a class="bouton" href={lien} aria-label={`${t.telecharger} : ${p.nom}`}>{t.telecharger}</a> : <span class="bientot">{t.bientot}</span>}
+            </li>
+          ); })}
+        </ul>
+      </div>
+      <div class="suite__dedans">
+        <h2 class="t">{m.aussi}</h2>
+        <dl class="suite__aussi">{aussi.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+      </div>
+      <div id="questions" class="suite__dedans">
+        <h2 class="t">{t.faqTitre}</h2>
+        <div class="suite__liste">
+          {questions.map(([q, r]) => <details><summary>{q}</summary><p>{r}</p></details>)}
+          <a class="bouton" href={chemin(langue, 'support')}>{t.faqToutes}</a>
+        </div>
+      </div>
+    </section>
   </main>
-  <Fin t={t} />
-  <Pied t={t} langue={langue} />
+  <Pied t={t} langue={langue} surAccueil />
+  <div id="curseur" aria-hidden="true"><i></i></div>
 </Base>
+<script>
+  import '../scripts/voyage/mouvement';
+</script>
