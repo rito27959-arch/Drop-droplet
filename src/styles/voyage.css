@@ -169,7 +169,7 @@ img.tel { border-width: clamp(4px, 0.7vw, 9px); border-radius: clamp(20px, 3vw, 
 
 
 /* L'arabe et le hindi montent et descendent davantage : deux mots un peu plus petits, sans se toucher. */
-@media (min-width: 48rem) and (min-aspect-ratio: 85/100) { :is(html:lang(ar), html:lang(hi)) .heros__l { font-size: min(32svh, calc(var(--large-l) / var(--em))); } html:lang(hi) .heros__l0 { top: 96px; } html:lang(ar) .heros__l0 { top: 56px; } html:lang(ar) .heros__l1 { bottom: 3svh; } :is(html:lang(ar), html:lang(hi)) .heros__indice { top: auto; bottom: 26px; } }
+@media (min-width: 48rem) and (min-aspect-ratio: 85/100) { :is(html:lang(ar), html:lang(hi)) .heros__l { font-size: min(32svh, calc(var(--large-l) / var(--em))); } html:lang(hi) .heros__l0 { top: 96px; } html:lang(ar) .heros__l0 { top: 56px; } html:lang(ar) .heros__l1 { bottom: 3svh; } :is(html:lang(ar), html:lang(hi)) .heros__indice { top: auto; bottom: 26px; } [dir='rtl'] .heros__cadre { left: 54%; } }
 /* Le cyrillique a des lettres qui montent (Й) et qui descendent (Д). */
 @media (min-width: 48rem) and (min-aspect-ratio: 85/100) { html:lang(ru) .heros__l0 { top: 96px; } html:lang(ru) .heros__l1 { bottom: 5.5svh; } }
 
