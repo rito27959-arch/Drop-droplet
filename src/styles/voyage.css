@@ -224,3 +224,4 @@ img.tel { border-width: clamp(4px, 0.7vw, 9px); border-radius: clamp(20px, 3vw, 
 [data-niveau='0'] .finale__bas, html:not(.js) .finale__bas { position: relative; inset: auto; padding-top: 60svh; }
 [data-niveau='0'] *, [data-niveau='0'] *::before, [data-niveau='0'] *::after { animation: none !important; transition-duration: 0.01ms !important; }
 @media print { .voyage { height: auto !important; } }
+[data-accueil] [data-bientot] svg { display: none; }
