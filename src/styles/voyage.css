@@ -65,7 +65,8 @@ main, .voyage { position: relative; }
 .heros__indice { position: absolute; inset-inline-start: calc(var(--marge) * 1.1); top: calc(76px + min(47svh, 64vw / var(--em0, 2.4)) * 0.80 + 3svh); flex-direction: column; align-items: flex-start; width: 7em; line-height: 1.2; display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 1.05rem; } .heros__indice svg { width: 34px; height: 20px; fill: none; stroke: var(--signal); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; } [dir='rtl'] .heros__indice svg { transform: scaleX(-1); } html:not(.js) .heros__indice, [data-niveau='0'] :is(.heros__indice, .prise), html:not(.js) .prise { display: none; }
 .heros__dit { position: absolute; inset-inline-start: calc(var(--marge) * 1.1); bottom: 62px; min-height: 1.2em; font-family: var(--titres); font-weight: 750; font-size: 1.5rem; line-height: 1.2; color: var(--signal); }
 .plein { position: relative; min-height: 86svh; padding: 90px var(--marge) 44px; display: flex; align-items: flex-end; background: linear-gradient(transparent 30%, rgb(21 17 14 / 0.72)), url('/voyage/photos/coucher.webp') 50% 40% / cover; color: var(--ivoire); }
-.plein__p { max-width: 12ch; font-size: clamp(2.9rem, 8.6vw, 8.8rem); }
+.plein__p b { display: block; font-weight: inherit; }
+.plein__p { max-width: 14ch; font-size: clamp(2.9rem, 8.6vw, 8.8rem); }
 .nuit { position: relative; padding: 90px var(--marge); background: var(--ebene); color: var(--ivoire); }
 [data-accueil] .nuit__t { text-wrap: balance; max-width: 14ch; margin-top: 0.7em; font-size: clamp(2.6rem, 6.1vw, 6rem); } .nuit__e0 .nuit__t { margin-top: 0; }
 .nuit__txt { margin-top: 0.8em; max-width: 34em; font-size: clamp(1.1rem, 1.4vw, 1.35rem); line-height: 1.45; }
@@ -77,7 +78,7 @@ img.tel { border-width: clamp(4px, 0.7vw, 9px); border-radius: clamp(20px, 3vw, 
 .lieu { position: relative; background: var(--accent); color: var(--ebene); overflow: clip; min-height: 100svh; }
 [data-accueil] .lieu .bouton { background: var(--ebene); color: #fff; --signal-b: #fff; --texte-b: var(--ebene); }
 .lieu__plan { position: absolute; inset: 0; }
-[data-accueil] .lieu__nom { position: absolute; inset: 0 0 auto; height: 78svh; padding-block-start: 96px; padding-inline-start: calc(var(--marge) * 1.1); display: flex; flex-direction: column; align-items: flex-start; font-size: min(calc(47vw / var(--em)), calc(54svh / var(--mots) / max(0.86, var(--haut-ligne))), 40svh); line-height: max(0.86, var(--haut-ligne)); letter-spacing: calc(var(--approche) * 0.6); white-space: nowrap; }
+[data-accueil] .lieu__nom { position: absolute; inset: 0 0 auto; height: 78svh; padding-block-start: 96px; padding-inline-start: calc(var(--marge) * 1.1); display: flex; flex-direction: column; align-items: flex-start; font-size: min(calc(45vw / var(--em)), calc(54svh / var(--mots) / max(0.86, var(--haut-ligne))), 40svh); line-height: max(0.86, var(--haut-ligne)); letter-spacing: calc(var(--approche) * 0.6); white-space: nowrap; }
 .lieu__nom span { display: block; }
 [dir='rtl'] .lieu__nom.latin { direction: ltr; align-items: flex-end; padding-inline: 0 calc(var(--marge) * 1.1); }
 .lieu__texte { position: absolute; inset-inline-start: var(--marge); bottom: 34px; width: min(35vw, 27em); }
@@ -167,6 +168,8 @@ img.tel { border-width: clamp(4px, 0.7vw, 9px); border-radius: clamp(20px, 3vw, 
 }
 
 
+/* L'arabe et le hindi montent et descendent davantage : deux mots un peu plus petits, sans se toucher. */
+@media (min-width: 48rem) and (min-aspect-ratio: 85/100) { :is(html:lang(ar), html:lang(hi)) .heros__l { font-size: min(32svh, calc(var(--large-l) / var(--em))); } html:lang(hi) .heros__l0 { top: 96px; } html:lang(ar) .heros__l0 { top: 56px; } html:lang(ar) .heros__l1 { bottom: 3svh; } :is(html:lang(ar), html:lang(hi)) .heros__indice { top: auto; bottom: 26px; } }
 /* Le cyrillique a des lettres qui montent (Й) et qui descendent (Д). */
 @media (min-width: 48rem) and (min-aspect-ratio: 85/100) { html:lang(ru) .heros__l0 { top: 96px; } html:lang(ru) .heros__l1 { bottom: 5.5svh; } }
 
@@ -175,7 +178,9 @@ img.tel { border-width: clamp(4px, 0.7vw, 9px); border-radius: clamp(20px, 3vw, 
   .heros__l0 { top: 72px; inset-inline-start: 10px; --large-l: 90vw; font-size: min(calc(var(--large-l) / var(--em)), 21svh); }
   .heros__l1 { bottom: calc(var(--bas-heros) + 14px); inset-inline-end: 12px; --large-l: 90vw; font-size: min(calc(var(--large-l) / var(--em)), 17svh); }
   .heros { --bas-heros: 232px; }
-  .heros__cadre { left: 50%; width: min(98vw, 48svh); aspect-ratio: 1; top: calc((100svh - var(--bas-heros) + 60px) / 2 - 1svh); }
+  .heros { --h0: calc(min(90vw / var(--em0), 21svh) * var(--haut-ligne)); --h1: calc(min(90vw / var(--em1), 17svh) * var(--haut-ligne)); --c0: calc(72px + var(--h0) * 0.74); --c1: calc(100svh - var(--bas-heros) - 14px - var(--h1) * 0.84); }
+  /* Les objets occupent la place entre les deux mots, dans toutes les écritures. */
+  .heros__cadre { left: 50%; width: auto; height: min(98vw, calc(var(--c1) - var(--c0))); aspect-ratio: 1; top: calc((var(--c0) + var(--c1)) / 2); }
   .heros__sous { inset-inline: var(--marge); top: auto; bottom: 16px; width: auto; }
   .heros__accroche { font-size: 1.32rem; max-width: 20em; }
   .heros__detail { font-size: 0.95rem; line-height: 1.36; margin-top: 0.35em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
@@ -204,7 +209,7 @@ img.tel { border-width: clamp(4px, 0.7vw, 9px); border-radius: clamp(20px, 3vw, 
 .fil { display: none; }
     .plein__p { bottom: 30px; font-size: min(3.4rem, 15vw, 9svh); }
     .nuit__t { top: 74px; font-size: min(2.7rem, 11.6vw, 6svh); max-width: 13ch !important; }
-    .nuit__txt, .nuit__e1 .nuit__txt { inset: auto var(--marge) 26px; width: auto; font-size: 1rem; line-height: 1.4; } .nuit__e1 .nuit__txt { inset: calc(82px + min(5.4rem, 23.2vw, 12svh)) var(--marge) auto; font-size: 0.95rem; }
+    .nuit__txt, .nuit__e1 .nuit__txt { inset: auto var(--marge) 26px; width: auto; font-size: 1rem; line-height: 1.4; } .nuit__e1 .nuit__txt { inset: calc(82px + min(5.4rem, 23.2vw, 12svh)) var(--marge) auto; font-size: 0.92rem; line-height: 1.36; }
     .wifi { bottom: 14px; gap: 9px; } .wifi__demo { font-size: 0.84rem; }
   }
 }

@@ -74,7 +74,7 @@ const reperes: [string, string][] = [['main', m.reperes[0]], ['gestes', m.repere
     <div class="voyage" style={`--total:${T.total}`}>
       <div class="monde">
         <!-- 1 ── La photo, entre les deux moitiés du titre -->
-        <section class="heros">
+        <section class="heros" style={`--em0:${mes.l[0]};--em1:${mes.l[1]}`}>
           <h1 class="heros__titre" data-titre-onde="heros">
             {m.lignes.map((l, i) => <><span class={`heros__l heros__l${i}`} style={`--em:${mes.l[i]}`} data-mot>{majuscules(l)}</span>{' '}</>)}
           </h1>
@@ -96,7 +96,7 @@ const reperes: [string, string][] = [['main', m.reperes[0]], ['gestes', m.repere
 
         <!-- 2 ── La photo emplit l'écran -->
         <section class="plein">
-          <p class="plein__p t arret" data-de={T.plein[0] - 0.12} data-a={T.coupe - 0.08} data-ent="0.3" data-sor="0.24"><span>{m.plein}</span></p>
+          <p class="plein__p t arret" data-de={T.plein[0] - 0.12} data-a={T.coupe - 0.08} data-ent="0.3" data-sor="0.24"><span>{m.plein.split(/(?<=[.。।])\s*/).filter(Boolean).map((s) => <><b>{s}</b>{' '}</>)}</span></p>
         </section>
 
         <!-- 3 ── La nuit : trois gestes, et le Wi‑Fi que l'on coupe -->
