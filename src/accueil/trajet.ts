@@ -14,4 +14,4 @@ export const debutLieu = (i: number) => T.lieux + i * PROJ;
 /** Les quatre lieux, puis le bleu de la fin. */
 export const ACCENTS = ['#2fcf83', '#ffcb2e', '#ff4d6d', '#ff7a1f', '#0a6cff'];
 /** Le fond du monde : ivoire, nuit, couleurs, bleu. */
-export const tonVoyage = (v: number) => (v < 0.82 ? 'jour' : v < T.lieux - 0.26 ? 'nuit' : v < T.fin - 0.3 ? 'accent' : 'bleu');
+export const tonVoyage = (v: number) => (v < 0.82 ? 'jour' : v < T.lieux - 0.26 ? 'nuit' : v < T.fin - 0.36 ? 'accent' : 'bleu');

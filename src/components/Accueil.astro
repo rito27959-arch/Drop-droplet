@@ -123,7 +123,7 @@ const reperes: [string, string][] = [['main', m.reperes[0]], ['gestes', m.repere
               {f.ancre && <span id={f.ancre} class="repere" data-chez={i} style={`--v:${V[f.ancre]}`}></span>}
               <h2 class={`lieu__nom t ${estLatin(f.nom) ? 'latin' : ''}`} data-titre-onde={`f${i}`}>{f.nom.split(' ').map((w, k, tous) => <><span data-mot data-zone={k === tous.length - 1 ? `nom-${i}` : undefined}>{w}</span>{' '}</>)}</h2>
               <div class="lieu__media" aria-hidden="true">{f.images.map((n) => <img class={n.startsWith('ordi') ? 'ordi' : 'tel'} src={ecran(n)} alt="" loading="lazy" width={n.startsWith('ordi') ? 1280 : 640} height={n.startsWith('ordi') ? 800 : 1435} />)}</div>
-              <div class="lieu__plan" data-de={debutLieu(i) - 0.2} data-ent="0.28" data-a={debutLieu(i) + 1.0} data-sor="0.22">
+              <div class="lieu__plan" data-de={debutLieu(i) - 0.2} data-ent="0.28" data-a={debutLieu(i) + (i === 3 ? 1.06 : 1.0)} data-sor="0.22">
                 <div class="lieu__texte" data-zone={`texte-${i}`}>
                   <p class="lieu__ligne">{f.ligne}</p>
                   <p class="lieu__limite">{f.limite}</p>

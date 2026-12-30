@@ -27,6 +27,8 @@ export function detecterPlateforme(): Plateforme | null {
 export function preparerTelechargements() {
   const p = detecterPlateforme();
   if (!p) return;
+  // Sur iPhone, l'ouverture montre tout de suite où trouver les autres plateformes.
+  if (p === 'ios') document.documentElement.dataset.ios = '';
   document.querySelectorAll<HTMLAnchorElement>('a[data-telecharger]').forEach((a) => {
     const liens = JSON.parse(a.dataset.liens ?? '{}') as Record<string, string | null>;
     const libelles = JSON.parse(a.dataset.libelles ?? '{}') as Record<string, string>;

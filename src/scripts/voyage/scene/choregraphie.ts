@@ -47,9 +47,9 @@ export function mettreEnScene(s: Scene3D, dt: number) {
   coup *= Math.exp(-dt * 6);
   const r0 = p ? { x: 0, y: g[0].y - g[0].h * 0.02, t: g[0].h * 0.94 } : { x: xR + 0.02, y: -0.03, t: 0.80 };
   const h1 = p ? { x: 0, y: g[1].y + g[1].h * 0.03, t: g[1].h * 0.66 } : { x: W * 0.23, y: 0.015, t: 0.52 };
-  const e2 = p ? { x: 0.165, y: g[2].y, t: g[2].h * 0.72 } : { x: 0.33, y: -0.02, t: 0.52 };
+  const e2 = p ? { x: 0.165, y: g[2].y, t: g[2].h * 0.72 } : { x: 0.30, y: -0.04, t: 0.50 };
   const finTel: Partial<Obj> = p ? { x: W * 0.235, y: gf.y, z: -0.08, t: gf.h * 0.94, ry: -22, rz: 7 } : { x: W * 0.205, y: -0.115, z: -0.08, t: 0.60, ry: -22, rz: 8 };
-  const finMain = p ? lib({ x: -W * 0.17, y: gf.y, z: 0.05, h: gf.h * 0.80, ry: 14, rz: -9 }) : lib({ x: -W * 0.035, y: -0.125, z: 0.06, h: 0.50, ry: 14, rz: -9 });
+  const finMain = p ? lib({ x: -W * 0.17, y: gf.y, z: 0.05, h: gf.h * 0.80, ry: 14, rz: -9 }) : lib({ x: -W * 0.02, y: -0.125, z: 0.06, h: 0.50, ry: 14, rz: -9 });
   const o3 = p ? { x: -0.015, y: g[3].y - g[3].h * 0.20, t: Math.min(W * 0.80, g[3].h * 1.25) } : { x: W * 0.17, y: -0.28, t: 0.64 };
   let t0: Obj;
   if (v < 1.15) t0 = objs(v, [[T.part[0], teteTel], [1.0, { ...teteTel, x: (teteTel.x ?? 0) + W * 0.55, y: (teteTel.y ?? 0) - 0.25, rz: 26 }]]);
@@ -80,7 +80,7 @@ export function mettreEnScene(s: Scene3D, dt: number) {
   ec.ordis[0] = v < T.coupe || (v > d[0] + 0.1 && v < d[3] - 0.45) || v > F + 0.4 ? obj({})
     : v < d[0] + 0.1 ? { ...objs(v, [[5.42, P], [d[0] + 0.05, { ...P, x: (P.x ?? 0) + (p ? 0.05 : 0.1), y: (P.y ?? 0) - 1.2, rx: 30 }]]), ouvert: doux(t(v, 3.0, 3.42)) }
     : { ...objs(v, [[d[3] - 0.34, { ...o3, y: -1.15, ry: 40 }], [d[3] + 0.08, { ...o3, ry: 12 }], [d[3] + 0.9, { ...o3, ry: 4 }], [F + 0.3, { ...o3, y: -1.2, rx: 26, ry: -20 }]]), ouvert: Math.min(doux(t(v, d[3] - 0.2, d[3] + 0.1)), 1 - doux(t(v, F - 0.2, F + 0.1))) };
-  const o4 = p ? { x: -W * 0.13, y: g[3].y + g[3].h * 0.02, z: -0.42, t: o3.t * 0.95 } : { x: W * 0.06, y: -0.05, z: -0.42, t: 0.56 };
+  const o4 = p ? { x: -W * 0.13, y: g[3].y + g[3].h * 0.02, z: -0.42, t: o3.t * 0.95 } : { x: W * 0.10, y: 0.0, z: -0.66, t: 0.62 };
   ec.ordis[1] = v < d[3] - 0.45 || v > F + 0.4 ? obj({}) : { ...objs(v, [[d[3] - 0.24, { ...o4, y: -1.25, ry: -30 }], [d[3] + 0.16, { ...o4, ry: 22 }], [d[3] + 0.9, { ...o4, ry: 16 }], [F + 0.22, { ...o4, y: -1.3, ry: 40 }]]), ouvert: Math.min(doux(t(v, d[3] - 0.1, d[3] + 0.18)), 1 - doux(t(v, F - 0.2, F + 0.1))) };
 
   // ── Les écrans ──
@@ -194,11 +194,11 @@ export function mettreEnScene(s: Scene3D, dt: number) {
   pl.chemin({ x: bm.x * M, y: bm.y + bm.h * 0.34, z: bm.z - 0.02 }, { x: (bt.x ?? 0) * M, y: (bt.y ?? 0) + (bt.t ?? 0) * 0.40, z: (bt.z ?? 0) + 0.04 }, 0.085, attend, v < 2 ? '#0a6cff' : '#ffffff');
 
   // ── Le papier : le titre du moment, l'onde, la lumière du lieu ──
-  const i = Math.min(3, Math.max(0, Math.floor((v + 0.34 - d[0]) / (d[1] - d[0])))), dp = v - d[i], enNom = v > d[0] - 0.3 && v < F - 0.2, fin = v >= F - 0.2;
+  const i = Math.min(3, Math.max(0, Math.floor((v + 0.34 - d[0]) / (d[1] - d[0])))), dp = v - d[i], enNom = v > d[0] - 0.34 && v < F - 0.34, fin = v >= F - 0.34;
   pa.titreActif = v < 1.2 ? 'heros' : enNom ? `f${i}` : fin ? 'fin' : '';
-  const dive = t(v, T.part[0], 1.1), sort = t(dp, 0.84, 1.02), fi = t(v, F - 0.16, F + 0.3);
+  const dive = t(v, T.part[0], 1.1), sort = i < 3 ? t(dp, 0.84, 1.02) : 0, fi = t(v, F - 0.34, F + 0.16);
   pa.zoom = v < 2 ? 1 + dive * dive * 0.9 : enNom ? mix(0.45, 1, doux(t(dp, -0.32, 0.08))) * (1 + 0.03 * t(dp, 0.15, 0.9) + (p ? 0.05 : 0.45) * sort ** 2) : fin ? mix(0.55, 1, doux(fi)) : 1;
-  pa.alpha = v < 2 ? 1 - t(v, 0.85, 1.05) : enNom ? t(dp, -0.31, -0.17) * (1 - t(dp, 0.88, 1.0)) : fin ? t(fi, 0, 0.4) : 0;
+  pa.alpha = v < 2 ? 1 - t(v, 0.85, 1.05) : enNom ? t(dp, -0.31, -0.17) * (1 - (i < 3 ? t(dp, 0.88, 1.0) : t(dp, 0.93, 1.01))) : fin ? t(fi, 0, 0.3) : 0;
   pa.epais = v < 1.4 ? Math.max(40, Math.min(L, H) * 0.09) : fin ? 50 : enNom ? 26 : 20; pa.flaque = 1;
   pa.zoneCalme = v < 0.7 ? 'heros-texte' : enNom ? `texte-${i}` : fin ? 'finale-texte' : '';
   // La nuit : la lumière suit les blocs ; quand le Wi‑Fi tombe, tout s'éteint d'un coup.
