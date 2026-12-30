@@ -50,7 +50,7 @@ export class Photo {
         vec2 t=vec2(${(RAPPORT / 2).toFixed(2)},.5);vec2 k=abs(vC)-t+.045;float d=length(max(k,0.))+min(max(k.x,k.y),0.)-.045;float aa=fwidth(d);float al=1.-smoothstep(-aa,aa*.2,d);if(al<.02)discard;
         vec3 c;
         if(vF>.5){vec2 m=t-.030;vec2 k2=abs(vC)-m+.026;float d2=length(max(k2,0.))+min(max(k2.x,k2.y),0.)-.026;vec3 ph=texture2D(uImg,(vC/m)*.5+.5).rgb;
-          ph*=1.-uVoile*(.30+.55*smoothstep(.25,-.45,vC.y));c=mix(ph,vec3(.985,.975,.955),smoothstep(-aa,aa*.3,d2));}
+          ph*=mix(vec3(1.),vec3(1.02,.88,.92),uVoile);ph*=1.-uVoile*(.30+.55*smoothstep(.25,-.45,vC.y));c=mix(ph,vec3(.985,.975,.955),smoothstep(-aa,aa*.3,d2));}
         else if(vF<-.5)c=texture2D(uDos,vec2(.5-vC.x/(2.*t.x),vC.y+.5)).rgb;
         else c=vec3(.80,.77,.73);
         vec3 n=normalize(vN),v=normalize(vV);if(dot(n,v)<0.)n=-n;vec3 r=reflect(-v,n);

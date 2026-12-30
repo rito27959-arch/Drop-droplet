@@ -52,7 +52,7 @@ const etapes = [
   { titre: t.pf1Titre, texte: t.pf1Texte, de: T.direct[0], a: T.direct[1] },
   { titre: t.etape3Titre, texte: t.etape3Texte, de: T.arrive[0], a: T.arrive[1] },
 ];
-const aussi = [[t.pf2Titre, t.pf2Texte], [t.pf3Titre, t.pf3Texte], [t.pf5Titre, t.pf5Texte], [t.etape2Titre, t.etape2Texte], [t.sec3Titre, t.sec3Texte]];
+const aussi = [[t.pf1Titre, t.pf1Texte], [t.pf2Titre, t.pf2Texte], [t.pf3Titre, t.pf3Texte], [t.pf5Titre, t.pf5Texte], [t.etape2Titre, t.etape2Texte], [t.sec3Titre, t.sec3Texte]];
 const questions = [[t.q1, t.r1], [t.q2, t.r2], [t.q3, t.r3], [t.q4, t.r4], [t.q5, t.r5]];
 const reperes: [string, string][] = [['main', m.reperes[0]], ['gestes', m.reperes[1]], ['group-drop', m.reperes[2]], ['telecharger', m.reperes[3]]];
 ---
@@ -104,7 +104,7 @@ const reperes: [string, string][] = [['main', m.reperes[0]], ['gestes', m.repere
           <span id="gestes" class="repere" style={`--v:${V.gestes}`}></span>
           {etapes.map((e, i) => (
             <div class={`nuit__e nuit__e${i}`}>
-              <h2 class="nuit__t t arret" data-de={e.de} data-a={e.a}><span>{e.titre}</span></h2>
+              <h2 class="nuit__t t arret" data-de={e.de} data-a={e.a} data-ent="0.22" data-sor="0.18"><span>{e.titre}</span></h2>
               <p class="nuit__txt arret arret--fixe" data-de={e.de + 0.12} data-a={e.a} data-ent="0.25"><span>{e.texte}</span></p>
             </div>
           ))}
@@ -123,7 +123,7 @@ const reperes: [string, string][] = [['main', m.reperes[0]], ['gestes', m.repere
               {f.ancre && <span id={f.ancre} class="repere" data-chez={i} style={`--v:${V[f.ancre]}`}></span>}
               <h2 class={`lieu__nom t ${estLatin(f.nom) ? 'latin' : ''}`} data-titre-onde={`f${i}`}>{f.nom.split(' ').map((w, k, tous) => <><span data-mot data-zone={k === tous.length - 1 ? `nom-${i}` : undefined}>{w}</span>{' '}</>)}</h2>
               <div class="lieu__media" aria-hidden="true">{f.images.map((n) => <img class={n.startsWith('ordi') ? 'ordi' : 'tel'} src={ecran(n)} alt="" loading="lazy" width={n.startsWith('ordi') ? 1280 : 640} height={n.startsWith('ordi') ? 800 : 1435} />)}</div>
-              <div class="lieu__plan" data-de={debutLieu(i) - 0.1} data-ent="0.3" data-a={debutLieu(i) + 1.06} data-sor="0.22">
+              <div class="lieu__plan" data-de={debutLieu(i) - 0.2} data-ent="0.28" data-a={debutLieu(i) + 1.0} data-sor="0.22">
                 <div class="lieu__texte" data-zone={`texte-${i}`}>
                   <p class="lieu__ligne">{f.ligne}</p>
                   <p class="lieu__limite">{f.limite}</p>

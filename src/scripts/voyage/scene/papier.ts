@@ -93,7 +93,7 @@ void main(){
   for(int i=0;i<${N};i++){
     vec4 f=uFrappes[i]; if(f.w<=0.||f.z>=1.) continue;
     vec2 v=p-f.xy; float d=length(v); float r=R*(1.-pow(1.-f.z,1.9));
-    float t=max(uEpais*f.w*pow(1.-f.z,1.25)*cal,1.1*step(f.z,.85)); float x=r-d;
+    float t=max(uEpais*f.w*pow(1.-f.z,1.25)*cal,1.1*step(f.z,.55)); float x=r-d;
     float b=0.;
     b=max(b,smoothstep(-aa,aa,x)*smoothstep(-aa,aa,t-x));
     b=max(b,smoothstep(-aa,aa,x-t*1.4)*smoothstep(-aa,aa,t*1.95-x));

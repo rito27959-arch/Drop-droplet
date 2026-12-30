@@ -76,9 +76,9 @@ export type Libre = { x: number; y: number; z: number; h: number; rx: number; ry
 export function matrice(l: Libre) { return new Matrix4().compose(new Vector3(l.x, l.y, l.z), new Quaternion().setFromEuler(new Euler(l.rx * RAD, l.ry * RAD, l.rz * RAD, 'YXZ')), new Vector3(l.h, l.h, l.h)); }
 const pA = new Vector3(), qA = new Quaternion(), sA = new Vector3(), pB = new Vector3(), qB = new Quaternion(), sB = new Vector3();
 /** D'une place à l'autre d'un seul tenant : une courbe, et des tours sur soi-même. */
-export function voler(a: Matrix4, b: Matrix4, k: number, arc: [number, number, number], tours: [number, number, number] = [0, 0, 0]) {
+export function voler(a: Matrix4, b: Matrix4, k: number, arc: [number, number, number], tours: [number, number, number] = [0, 0, 0], kt = k) {
   a.decompose(pA, qA, sA); b.decompose(pB, qB, sB); const s = Math.sin(Math.PI * k);
-  const p = pA.clone().lerp(pB, k).add(new Vector3(...arc).multiplyScalar(s)), q = qA.clone().slerp(qB, k).multiply(new Quaternion().setFromEuler(new Euler(tours[0] * 2 * Math.PI * k, tours[1] * 2 * Math.PI * k, tours[2] * 2 * Math.PI * k)));
+  const p = pA.clone().lerp(pB, k).add(new Vector3(...arc).multiplyScalar(s)), q = qA.clone().slerp(qB, k).multiply(new Quaternion().setFromEuler(new Euler(tours[0] * 2 * Math.PI * kt, tours[1] * 2 * Math.PI * kt, tours[2] * 2 * Math.PI * kt)));
   const f = (x: number, y: number) => Math.exp(Math.log(x) + (Math.log(y) - Math.log(x)) * k); return new Matrix4().compose(p, q, new Vector3(f(sA.x, sB.x), f(sA.y, sB.y), f(sA.z, sB.z)));
 }
 

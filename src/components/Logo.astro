@@ -1,32 +1,25 @@
 ---
-// LE LOGO DE DROPLET DROP — l'icône de l'application, telle quelle : la
-// goutte double, dans sa tuile de nuit. Une image, pas un tracé redessiné :
-// sur le site comme sur l'écran d'accueil du téléphone, c'est la même.
-//
-// `actif = false` : au repos (le fil d'Ariane du pied de page), en gris,
-// comme le logo de dropletmesh.app.
-import { BASE } from '../i18n';
-interface Props { taille?: number; actif?: boolean }
-const { taille = 28, actif = true } = Astro.props;
-const fichier = taille > 64 ? 'icone-256.webp' : 'icone-128.webp';
+// LE LOGO DE DROPLET DROP, « Le lancer » : une carte lancée, ses traces, et la
+// goutte de Droplet. Jusqu'à 48 px, la version à une seule trace.
+// `elan` : à l'arrivée sur la page, la carte s'élance une fois.
+import { randomUUID } from 'node:crypto';
+interface Props { taille?: number; elan?: boolean }
+const { taille = 28, elan = false } = Astro.props;
+// Deux logos sur une même page ne doivent pas partager leurs masques.
+const id = `g${randomUUID().slice(0, 6)}`;
 ---
-<img
-  class:list={['logo', { 'logo--repos': !actif }]}
-  src={`${BASE}/${fichier}`}
-  width={taille}
-  height={taille}
-  alt=""
-  decoding="async"
-  style={`--r: ${Math.round(taille * 0.235)}px`}
-/>
+{taille <= 48 ? (
+<svg class:list={['logo', { 'logo--elan': elan }]} width={taille} height={taille} viewBox="0 0 100 100" aria-hidden="true"><rect x="0" y="0" width="100" height="100" rx="23" fill="#1268FF"/><g transform="translate(50 50) scale(1.0) translate(-50 -50)"><mask id={`${id}l1`} maskUnits="userSpaceOnUse" x="-50" y="-50" width="200" height="200"><rect x="-50" y="-50" width="200" height="200" fill="#fff"/><rect x="26.0" y="10.0" width="62" height="70" rx="17" transform="rotate(12 57 45)" fill="#000"/></mask><mask id={`${id}l2`} maskUnits="userSpaceOnUse" x="-50" y="-50" width="200" height="200"><rect x="-50" y="-50" width="200" height="200" fill="#fff"/><path d="M33 17.5C37.2 23 41.3 27 41.3 32.4a8.3 8.3 0 0 1-16.6 0C24.7 27 28.8 23 33 17.5Z" transform="translate(57 44) rotate(12) scale(1.55172) translate(-33 -29.1)" fill="#000"/></mask><g fill="#fff"><g class="logo__trace" mask={`url(#${id}l1)`}><rect x="11.0" y="26.0" width="50" height="58" rx="12" transform="rotate(-14 36 55)" opacity="0.6"/></g><g class="logo__carte" mask={`url(#${id}l2)`}><rect x="31.0" y="15.0" width="52" height="60" rx="13" transform="rotate(12 57 45)" /></g></g></g></svg>
+) : (
+<svg class="logo" width={taille} height={taille} viewBox="0 0 100 100" aria-hidden="true"><rect x="0" y="0" width="100" height="100" rx="23" fill="#1268FF"/><g transform="translate(50 50) scale(1.0) translate(-50 -50)"><mask id={`${id}l1`} maskUnits="userSpaceOnUse" x="-50" y="-50" width="200" height="200"><rect x="-50" y="-50" width="200" height="200" fill="#fff"/><rect x="19.5" y="22.5" width="50" height="58" rx="14" transform="rotate(-4 44.5 51.5)" fill="#000"/></mask><mask id={`${id}l2`} maskUnits="userSpaceOnUse" x="-50" y="-50" width="200" height="200"><rect x="-50" y="-50" width="200" height="200" fill="#fff"/><rect x="33.0" y="15.0" width="50" height="58" rx="14" transform="rotate(14 58 44)" fill="#000"/></mask><mask id={`${id}l3`} maskUnits="userSpaceOnUse" x="-50" y="-50" width="200" height="200"><rect x="-50" y="-50" width="200" height="200" fill="#fff"/><path d="M33 17.5C37.2 23 41.3 27 41.3 32.4a8.3 8.3 0 0 1-16.6 0C24.7 27 28.8 23 33 17.5Z" transform="translate(58 43) rotate(14) scale(1.29310) translate(-33 -29.1)" fill="#000"/></mask><g transform="translate(50 50) scale(.94) translate(-44.5 -51.5)" fill="#fff"><g mask={`url(#${id}l1)`}><g mask={`url(#${id}l2)`}><rect x="10.5" y="35.5" width="43" height="51" rx="10.5" transform="rotate(-22 32 61)" opacity="0.28"/></g></g><g mask={`url(#${id}l2)`}><rect x="23.0" y="26.0" width="43" height="51" rx="10.5" transform="rotate(-4 44.5 51.5)" opacity="0.55"/></g><g mask={`url(#${id}l3)`}><rect x="36.5" y="18.5" width="43" height="51" rx="10.5" transform="rotate(14 58 44)" /></g></g></g></svg>
+)}
 
 <style>
-  .logo {
-    border-radius: var(--r);
-    flex: none;
+  .logo { flex: none; overflow: visible; }
+  @media (prefers-reduced-motion: no-preference) {
+    .logo--elan .logo__carte { animation: elan 0.75s 0.25s cubic-bezier(0.2, 1.3, 0.4, 1) backwards; transform-origin: 57px 45px; }
+    .logo--elan .logo__trace { animation: trace 0.5s 0.55s ease-out backwards; }
   }
-  .logo--repos {
-    filter: grayscale(1) contrast(0.9);
-    opacity: 0.7;
-  }
+  @keyframes elan { from { transform: translate(-21px, 10px) rotate(-26deg); } }
+  @keyframes trace { from { opacity: 0; } }
 </style>

@@ -24,7 +24,7 @@ function entreDeux(nom: string, texte: string) {
 /** Une onde quand on passe un moment du voyage, une seule fois, et seulement en avançant. */
 let vAvant = 0;
 const passe = (v: number, a: number) => vAvant < a && v >= a && v - vAvant < 0.6;
-let coup = 0; /* le recul du téléphone qui attrape */ let depart: Matrix4 | null = null, coupe = -1, repos = 0;
+let jAvant = -1; let coup = 0; /* le recul du téléphone qui attrape */ let depart: Matrix4 | null = null, coupe = -1, repos = 0;
 
 export function mettreEnScene(s: Scene3D, dt: number) {
   const pa = s.papier, pl = s.plateau, v = page.v, L = page.L, H = page.H, W = L / H, p = L < H * 0.85, M = page.rtl ? -1 : 1, now = performance.now() / 1000;
@@ -39,39 +39,40 @@ export function mettreEnScene(s: Scene3D, dt: number) {
   // 1. L'ouverture : la photo d'un côté, le téléphone qui l'attend de l'autre.
   const hz = zones.get('heros-cadre'), hc = hz ? { x: (hz.gauche + hz.largeur / 2 - L / 2) / H, y: 0.5 - (haut(hz) + hz.hauteur / 2) / H, h: hz.hauteur / H, l: hz.largeur / H } : { x: 0, y: 0, h: 0.6, l: 1 };
   const X = page.rtl ? -hc.x : hc.x;
-  const teteTel: Partial<Obj> = { x: X + hc.l * 0.285, y: hc.y - hc.h * 0.04, z: -0.08, t: hc.h * 0.94, ry: -24, rz: 7 };
-  const main: Libre = lib({ x: X - hc.l * 0.235, y: hc.y + hc.h * 0.02, z: 0.06, h: hc.h * (p ? 0.80 : 0.84), ry: 16, rz: -9 });
+  const teteTel: Partial<Obj> = { x: X + hc.l * 0.285, y: hc.y - hc.h * (p ? 0.04 : 0.09), z: -0.08, t: hc.h * (p ? 0.88 : 0.80), ry: -24, rz: 7 };
+  const main: Libre = lib({ x: X - hc.l * (p ? 0.20 : 0.235), y: hc.y - hc.h * (p ? 0.10 : 0.02), z: 0.06, h: hc.h * (p ? 0.70 : 0.78), ry: 16, rz: -9 });
   const A: Partial<Obj> = p ? { x: -0.10, y: -0.10, z: 0.05, t: 0.36, ry: 12 } : { x: -0.46, y: -0.06, z: 0, t: 0.52, ry: 16 };
   const P: Partial<Obj> = p ? { x: 0.05, y: -0.055, z: -0.62, t: 0.52, ry: -14 } : { x: 0.46, y: -0.27, z: -0.22, t: 0.78, ry: -16 };
   // Le téléphone qui attrape recule un peu, puis revient.
   coup *= Math.exp(-dt * 6);
   const r0 = p ? { x: 0, y: g[0].y - g[0].h * 0.02, t: g[0].h * 0.94 } : { x: xR + 0.02, y: -0.03, t: 0.80 };
   const h1 = p ? { x: 0, y: g[1].y + g[1].h * 0.03, t: g[1].h * 0.66 } : { x: W * 0.23, y: 0.015, t: 0.52 };
-  const e2 = p ? { x: 0.165, y: g[2].y, t: g[2].h * 0.72 } : { x: 0.40, y: -0.02, t: 0.56 };
-  const finTel: Partial<Obj> = p ? { x: W * 0.235, y: gf.y, z: -0.08, t: gf.h * 0.94, ry: -22, rz: 7 } : { x: W * 0.155, y: -0.115, z: -0.08, t: 0.60, ry: -22, rz: 8 };
-  const finMain = p ? lib({ x: -W * 0.17, y: gf.y, z: 0.05, h: gf.h * 0.80, ry: 14, rz: -9 }) : lib({ x: -W * 0.125, y: -0.125, z: 0.06, h: 0.50, ry: 14, rz: -9 });
-  const o3 = p ? { x: -0.015, y: g[3].y - g[3].h * 0.20, t: Math.min(W * 0.80, g[3].h * 1.25) } : { x: W * 0.20, y: -0.30, t: 0.66 };
+  const e2 = p ? { x: 0.165, y: g[2].y, t: g[2].h * 0.72 } : { x: 0.33, y: -0.02, t: 0.52 };
+  const finTel: Partial<Obj> = p ? { x: W * 0.235, y: gf.y, z: -0.08, t: gf.h * 0.94, ry: -22, rz: 7 } : { x: W * 0.205, y: -0.115, z: -0.08, t: 0.60, ry: -22, rz: 8 };
+  const finMain = p ? lib({ x: -W * 0.17, y: gf.y, z: 0.05, h: gf.h * 0.80, ry: 14, rz: -9 }) : lib({ x: -W * 0.035, y: -0.125, z: 0.06, h: 0.50, ry: 14, rz: -9 });
+  const o3 = p ? { x: -0.015, y: g[3].y - g[3].h * 0.20, t: Math.min(W * 0.80, g[3].h * 1.25) } : { x: W * 0.17, y: -0.28, t: 0.64 };
   let t0: Obj;
-  if (v < 1.5) t0 = objs(v, [[T.part[0], teteTel], [1.0, { ...teteTel, x: (teteTel.x ?? 0) + W * 0.55, y: (teteTel.y ?? 0) - 0.25, rz: 26 }]]);
+  if (v < 1.15) t0 = objs(v, [[T.part[0], teteTel], [1.0, { ...teteTel, x: (teteTel.x ?? 0) + W * 0.55, y: (teteTel.y ?? 0) - 0.25, rz: 26 }]]);
+  else if (v < T.coupe) t0 = obj({});
   else if (v < 5.3) t0 = obj(A);
   else t0 = objs(v, [
     [5.35, { x: r0.x + 0.03, y: -1.05, t: r0.t, ry: -50, rz: 12 }], [d[0] + 0.1, { ...r0, ry: -15, rz: 3 }], [d[0] + 0.86, { ...r0, ry: 5, rz: -2 }],
     // Le même téléphone devient l'hôte : il se tourne vers la salle.
     [d[1] + 0.02, { ...h1, z: -0.05, ry: 0 }], [d[1] + 0.84, { ...h1, z: -0.03, ry: p ? 0 : -6 }],
     [d[2] + 0.05, { x: xR - e2.x, y: e2.y + 0.03, z: -0.26, t: e2.t, ry: 30, rz: 4 }], [d[2] + 0.84, { x: xR - e2.x, y: e2.y + 0.03, z: -0.24, t: e2.t, ry: 24, rz: 3 }],
-    [d[3] + 0.06, p ? { x: W * 0.33, y: g[3].y - g[3].h * 0.11, z: 0.12, t: g[3].h * 0.56, ry: -20, rz: 3 } : { x: W * 0.395, y: -0.2, z: 0.12, t: 0.44, ry: -24, rz: 3 }],
-    [d[3] + 0.88, p ? { x: W * 0.33, y: g[3].y - g[3].h * 0.11, z: 0.14, t: g[3].h * 0.56, ry: -12, rz: 2 } : { x: W * 0.395, y: -0.2, z: 0.14, t: 0.44, ry: -14, rz: 2 }],
+    [d[3] + 0.06, p ? { x: W * 0.33, y: g[3].y - g[3].h * 0.11, z: 0.12, t: g[3].h * 0.56, ry: -20, rz: 3 } : { x: W * 0.355, y: -0.24, z: 0.12, t: 0.42, ry: -24, rz: 3 }],
+    [d[3] + 0.88, p ? { x: W * 0.33, y: g[3].y - g[3].h * 0.11, z: 0.14, t: g[3].h * 0.56, ry: -12, rz: 2 } : { x: W * 0.355, y: -0.24, z: 0.14, t: 0.42, ry: -14, rz: 2 }],
     [F + 0.25, finTel],
   ]);
   if (geste) { t0.x += coup * 0.05; t0.rz += coup * 7; t0.ry -= coup * 10; }
   ec.tels[0] = t0;
   // Group Drop : cinq autres téléphones, chacun à sa place dans la salle.
   const salle = p
-    ? [{ x: -0.165, y: 0.17, s: 0.40 }, { x: 0.165, y: 0.20, s: 0.40 }, { x: -0.175, y: -0.30, s: 0.46 }, { x: 0.175, y: -0.28, s: 0.46 }, { x: 9, y: 0, s: 0 }].map((q) => ({ x: q.x, y: g[1].y + q.y * g[1].h, t: q.s * g[1].h, z: q.y > 0 ? -0.2 : 0.02 }))
-    : [{ x: W * 0.045, y: -0.19, z: 0.10, t: 0.34 }, { x: W * 0.405, y: -0.20, z: 0.10, t: 0.34 }, { x: W * 0.085, y: 0.21, z: -0.28, t: 0.30 }, { x: W * 0.41, y: 0.20, z: -0.28, t: 0.30 }, { x: W * 0.23, y: -0.36, z: 0.24, t: 0.26 }];
+    ? [{ x: -0.165, y: 0.17, s: 0.40 }, { x: 0.165, y: 0.20, s: 0.40 }, { x: -0.175, y: -0.215, s: 0.42 }, { x: 0.175, y: -0.20, s: 0.42 }, { x: 9, y: 0, s: 0 }].map((q) => ({ x: q.x, y: g[1].y + q.y * g[1].h, t: q.s * g[1].h, z: q.y > 0 ? -0.2 : 0.02 }))
+    : [{ x: W * 0.045, y: -0.19, z: 0.10, t: 0.34 }, { x: W * 0.385, y: -0.20, z: 0.10, t: 0.34 }, { x: W * 0.085, y: 0.21, z: -0.28, t: 0.30 }, { x: W * 0.395, y: 0.20, z: -0.28, t: 0.30 }, { x: W * 0.23, y: -0.36, z: 0.24, t: 0.26 }];
   salle.forEach((q, i) => {
     const k = i * 0.035, ry = -q.x * M * 0 - (q.x - (p ? 0 : W * 0.23)) * 60, sortie: [number, Partial<Obj>] = [d[2] - 0.02 + k * 0.5, { ...q, y: q.y - 1.1, ry: ry + 50, rz: 14 }];
-    ec.tels[i + 1] = v < d[1] - 0.4 || v > d[2] + 0.9 && i || v > d[3] + 0.2 || q.t === 0 ? obj({}) : objs(v, [[d[1] - 0.22 + k, { ...q, y: q.y - 1.0, ry: ry - 60, rz: -14 }], [d[1] + 0.2 + k, { ...q, ry }], [d[1] + 0.86, { ...q, ry: ry * 0.6 }],
+    ec.tels[i + 1] = v < d[1] - 0.4 || v > d[2] + 0.9 && i || v > d[3] + 0.2 || q.t === 0 ? obj({}) : objs(v, [[d[1] - 0.36 + k, { ...q, y: q.y - 0.9, ry: ry - 60, rz: -14 }], [d[1] + 0.12 + k, { ...q, ry }], [d[1] + 0.86, { ...q, ry: ry * 0.6 }],
       // Le deuxième reste : c'est lui qui recevra, dans « Chiffré ».
       ...(i === 1 ? [[d[2] + 0.05, { x: xR + e2.x, y: e2.y - 0.03, z: -0.26, t: e2.t, ry: -30, rz: -4 }], [d[2] + 0.84, { x: xR + e2.x, y: e2.y - 0.03, z: -0.24, t: e2.t, ry: -24, rz: -3 }], [d[3] + 0.02, { x: xR + e2.x + W * 0.6, y: e2.y, z: 0, t: e2.t, ry: 30, rz: 10 }]] : [sortie]) as [number, Partial<Obj>][]]);
   });
@@ -79,7 +80,7 @@ export function mettreEnScene(s: Scene3D, dt: number) {
   ec.ordis[0] = v < T.coupe || (v > d[0] + 0.1 && v < d[3] - 0.45) || v > F + 0.4 ? obj({})
     : v < d[0] + 0.1 ? { ...objs(v, [[5.42, P], [d[0] + 0.05, { ...P, x: (P.x ?? 0) + (p ? 0.05 : 0.1), y: (P.y ?? 0) - 1.2, rx: 30 }]]), ouvert: doux(t(v, 3.0, 3.42)) }
     : { ...objs(v, [[d[3] - 0.34, { ...o3, y: -1.15, ry: 40 }], [d[3] + 0.08, { ...o3, ry: 12 }], [d[3] + 0.9, { ...o3, ry: 4 }], [F + 0.3, { ...o3, y: -1.2, rx: 26, ry: -20 }]]), ouvert: Math.min(doux(t(v, d[3] - 0.2, d[3] + 0.1)), 1 - doux(t(v, F - 0.2, F + 0.1))) };
-  const o4 = p ? { x: -W * 0.13, y: g[3].y + g[3].h * 0.02, z: -0.42, t: o3.t * 0.95 } : { x: W * 0.045, y: -0.12, z: -0.42, t: 0.58 };
+  const o4 = p ? { x: -W * 0.13, y: g[3].y + g[3].h * 0.02, z: -0.42, t: o3.t * 0.95 } : { x: W * 0.06, y: -0.05, z: -0.42, t: 0.56 };
   ec.ordis[1] = v < d[3] - 0.45 || v > F + 0.4 ? obj({}) : { ...objs(v, [[d[3] - 0.24, { ...o4, y: -1.25, ry: -30 }], [d[3] + 0.16, { ...o4, ry: 22 }], [d[3] + 0.9, { ...o4, ry: 16 }], [F + 0.22, { ...o4, y: -1.3, ry: 40 }]]), ouvert: Math.min(doux(t(v, d[3] - 0.1, d[3] + 0.18)), 1 - doux(t(v, F - 0.2, F + 0.1))) };
 
   // ── Les écrans ──
@@ -101,8 +102,8 @@ export function mettreEnScene(s: Scene3D, dt: number) {
     [T.coupe, cA], [2.16, { ...cA, s: cA.s * 0.7, d: cA.d / 0.7, roul: 3 }],
     [2.62, plan(p ? { zoom: 1.32, cy: 0.52, az: 20, el: 4, tx: A.x, ty: A.y, tz: A.z } : { zoom: 1.28, cx: 0.66, cy: 0.53, az: 26, el: 5, tx: A.x, ty: A.y })],
     [3.12, plan(p ? { zoom: 1.22, cy: 0.52, az: 8, el: 8, tx: A.x, ty: A.y, tz: A.z } : { zoom: 1.16, cx: 0.62, cy: 0.54, az: 14, el: 6, tx: A.x, ty: A.y })],
-    [3.72, plan(p ? { zoom: 1.06, cy: 0.5, az: -7, el: 11, tx: -0.02, ty: -0.06, tz: -0.2 } : { zoom: 0.96, cy: 0.56, az: -6, el: 8 })],
-    [4.5, plan(p ? { zoom: 1.12, cy: 0.5, az: 9, el: 9, tx: 0.0, ty: -0.03, tz: -0.3 } : { zoom: 1.0, cy: 0.56, az: 8, el: 6, tx: 0.06 })],
+    [3.72, plan(p ? { zoom: 0.77, cy: H < 720 ? 0.495 : 0.54, az: -7, el: 11, tx: -0.02, ty: -0.06, tz: -0.2 } : { zoom: 0.96, cy: 0.56, az: -6, el: 8 })],
+    [4.5, plan(p ? { zoom: 0.78, cy: H < 720 ? 0.495 : 0.54, az: 9, el: 9, tx: 0.0, ty: -0.03, tz: -0.3 } : { zoom: 1.0, cy: 0.56, az: 8, el: 6, tx: 0.06 })],
     [5.08, plan(p ? { zoom: 1.6, cy: 0.5, az: -16, el: 5, tx: P.x, ty: (P.y ?? 0) + 0.15, tz: P.z } : { zoom: 1.28, cx: 0.66, cy: 0.52, az: -24, el: 4, tx: P.x, ty: (P.y ?? 0) + 0.24, tz: P.z })],
     [5.42, plan(p ? { zoom: 1.75, cy: 0.5, az: -10, el: 3, tx: P.x, ty: (P.y ?? 0) + 0.15, tz: P.z } : { zoom: 1.4, cx: 0.64, cy: 0.52, az: -14, el: 3, tx: P.x, ty: (P.y ?? 0) + 0.24, tz: P.z })],
     [d[0] - 0.08, plan({ az: 6, roul: 2 })],
@@ -155,11 +156,11 @@ export function mettreEnScene(s: Scene3D, dt: number) {
   const survol = () => mat(lib(p ? { x: -0.055, y: r0.y + r0.t * 0.16 + Math.sin(now) * 0.006, z: 0.16, h: r0.t * 0.46, ry: 16, rz: -9 } : { x: r0.x - 0.20, y: 0.13 + Math.sin(now) * 0.008, z: 0.16, h: 0.42, ry: 20, rz: -9 }));
   const devant = () => mat(lib({ x: h1.x, y: h1.y + h1.t * 0.0, z: p ? 0.12 : 0.18, h: h1.t * 0.62, rz: -4 }));
   const surHote = () => pl.tels[0].place(0, -0.27, 0.27, 0.004);
-  const geante = () => mat(lib(p ? { x: 0, y: g[2].y, z: 0.05, h: Math.min(g[2].h * 0.98, W * 0.98), ry: -5 + Math.sin(now * 0.4) * 5, rz: 2 } : { x: xR, y: -0.02, z: 0.05, h: 0.80, ry: -8 + Math.sin(now * 0.4) * 5, rz: 3 }));
+  const geante = () => mat(lib(p ? { x: 0, y: g[2].y, z: 0.05, h: Math.min(g[2].h * 0.98, W * 0.98), ry: -5 + Math.sin(now * 0.4) * 5, rz: 2 } : { x: xR + 0.015, y: -0.03, z: 0.05, h: 0.68, ry: -8 + Math.sin(now * 0.4) * 5, rz: 3 }));
   const finale = p ? finMain : finMain;
   if (v < T.part[1]) {
     const a = enMain(main), b = mat(lib({ h: plein })), k = doux(t(v, T.part[0], T.part[1]));
-    c.poser(k > 0 ? voler(a, b, k, arc(-0.05, 0.05, 0.30), [0, M, 0]) : a);
+    c.poser(k > 0 ? voler(a, b, k, arc(-0.05, 0.05, 0.30), [0, M, 0], borne(k / 0.5)) : a);
   } else if (v < T.coupe) c.poser(mat(lib({ h: plein })));
   else if (v < flot) { const k = doux(t(v, 2.5, 2.95)); c.poser(k > 0 ? voler(chezA(), tenue(), k, arc(0, 0.02, 0.05)) : chezA()); }
   else if (v < 5.25) { c.verser(tenue(), surOrdi(), pBloc, 1.9, p ? 0.13 : 0.24, arc(0, p ? 0.12 : 0.20, 0.05)); c.u.uGel.value = wifi.noir; }
@@ -172,7 +173,7 @@ export function mettreEnScene(s: Scene3D, dt: number) {
   else if (v < d[3] + 0.3) c.verser(geante(), surOrdi(), t(v, d[3] - 0.36, d[3] + 0.16), 0.7, 0.3, arc(0.05, 0.10, 0.18));
   else if (v < F - 0.3) c.poser(surOrdi());
   else { const a = surOrdi(), b = enMain(finale), k = doux(t(v, F - 0.28, F + 0.34)); c.poser(k < 1 ? voler(a, b, k, arc(0, 0.16, 0.35), [0, M, M * 0]) : b); }
-  if (v > d[2] - 0.1 && v < d[3] - 0.1) c.u.uChif.value = doux(t(v, d[2] - 0.08, d[2] + 0.22)) * (1 - doux(t(v, d[3] - 0.5, d[3] - 0.36)));
+  if (v > d[2] - 0.1 && v < d[3] - 0.2) c.u.uChif.value = doux(t(v, d[2] - 0.14, d[2] + 0.2)) * (1 - doux(t(v, d[3] - 0.42, d[3] - 0.22)));
 
   // Group Drop : une copie pour chacun, l'une après l'autre.
   pl.copies.forEach((q, i) => {
@@ -193,11 +194,11 @@ export function mettreEnScene(s: Scene3D, dt: number) {
   pl.chemin({ x: bm.x * M, y: bm.y + bm.h * 0.34, z: bm.z - 0.02 }, { x: (bt.x ?? 0) * M, y: (bt.y ?? 0) + (bt.t ?? 0) * 0.40, z: (bt.z ?? 0) + 0.04 }, 0.085, attend, v < 2 ? '#0a6cff' : '#ffffff');
 
   // ── Le papier : le titre du moment, l'onde, la lumière du lieu ──
-  const i = Math.min(3, Math.max(0, Math.floor((v + 0.25 - d[0]) / (d[1] - d[0])))), dp = v - d[i], enNom = v > d[0] - 0.3 && v < F - 0.2, fin = v >= F - 0.2;
+  const i = Math.min(3, Math.max(0, Math.floor((v + 0.34 - d[0]) / (d[1] - d[0])))), dp = v - d[i], enNom = v > d[0] - 0.3 && v < F - 0.2, fin = v >= F - 0.2;
   pa.titreActif = v < 1.2 ? 'heros' : enNom ? `f${i}` : fin ? 'fin' : '';
-  const dive = t(v, T.part[0], 1.1), sort = t(dp, 0.90, 1.08), fi = t(v, F - 0.16, F + 0.3);
-  pa.zoom = v < 2 ? 1 + dive * dive * 0.9 : enNom ? mix(0.45, 1, doux(t(dp, -0.24, 0.14))) * (1 + 0.03 * t(dp, 0.15, 0.9) + 0.45 * sort ** 2) : fin ? mix(0.55, 1, doux(fi)) : 1;
-  pa.alpha = v < 2 ? 1 - t(v, 0.85, 1.05) : enNom ? t(dp, -0.22, -0.06) * (1 - t(dp, 0.92, 1.05)) : fin ? t(fi, 0, 0.4) : 0;
+  const dive = t(v, T.part[0], 1.1), sort = t(dp, 0.84, 1.02), fi = t(v, F - 0.16, F + 0.3);
+  pa.zoom = v < 2 ? 1 + dive * dive * 0.9 : enNom ? mix(0.45, 1, doux(t(dp, -0.32, 0.08))) * (1 + 0.03 * t(dp, 0.15, 0.9) + (p ? 0.05 : 0.45) * sort ** 2) : fin ? mix(0.55, 1, doux(fi)) : 1;
+  pa.alpha = v < 2 ? 1 - t(v, 0.85, 1.05) : enNom ? t(dp, -0.31, -0.17) * (1 - t(dp, 0.88, 1.0)) : fin ? t(fi, 0, 0.4) : 0;
   pa.epais = v < 1.4 ? Math.max(40, Math.min(L, H) * 0.09) : fin ? 50 : enNom ? 26 : 20; pa.flaque = 1;
   pa.zoneCalme = v < 0.7 ? 'heros-texte' : enNom ? `texte-${i}` : fin ? 'finale-texte' : '';
   // La nuit : la lumière suit les blocs ; quand le Wi‑Fi tombe, tout s'éteint d'un coup.
@@ -206,8 +207,8 @@ export function mettreEnScene(s: Scene3D, dt: number) {
   pa.lampe = { x: borne(cadre.x / L, -0.1, 1.1), y: borne(cadre.y / H, 0.1, 0.9) };
   pa.pan = Math.sin((cam.az * Math.PI) / 180) * 1.6 - page.px * 0.05;
   // Les salles : l'onde part de l'endroit où la photo se trouve, et repeint tout.
-  const j = Math.min(4, Math.max(0, Math.floor((v + 0.34 - d[0]) / (d[1] - d[0])))), dJ = j < 4 ? d[j] : F, sa = pa.salle;
-  if (v > d[0] - 0.34) { sa.apres = ACCENTS[j]; sa.avant = j ? ACCENTS[j - 1] : null; sa.front = doux(t(v, dJ - 0.32, dJ + 0.12)); if (sa.front <= 0.02 || sa.front >= 1) { sa.x = borne(cadre.x, L * 0.05, L * 0.95); sa.y = borne(cadre.y, H * 0.1, H * 0.9); } }
+  const j = Math.min(4, Math.max(0, Math.floor((v + 0.42 - d[0]) / (d[1] - d[0])))), dJ = j < 4 ? d[j] : F, sa = pa.salle;
+  if (v > d[0] - 0.42) { sa.apres = ACCENTS[j]; sa.avant = j ? ACCENTS[j - 1] : null; sa.front = doux(t(v, dJ - 0.40, dJ + 0.04)); if (sa.front <= 0.02 || sa.front >= 1 || jAvant !== j) { jAvant = j; sa.x = borne(cadre.x, L * 0.05, L * 0.95); sa.y = borne(cadre.y, H * 0.1, H * 0.9); } }
   pa.sols = v > T.coupe ? pl.sols().slice(-7) : [];
   pa.decalage = v > 2 ? -page.px * Math.min(16, L * 0.011) : 0;
   if (v < 1.05) { const q = pl.cadre(), w = pl.cadreTel(0), f = 1 - t(v, 0.35, 0.95), ec2 = H * 0.035; pa.murs = [{ x: w.x + ec2 * 0.7, y: w.y + ec2, l: w.l * 0.94, h: w.h * 0.95, a: w.a, flou: H * 0.05, force: 0.55 * f }, { x: q.x + ec2, y: q.y + ec2 * 1.4, l: q.l * 0.94, h: q.h * 0.94, a: q.a, flou: H * 0.055, force: 0.5 * f }]; }
